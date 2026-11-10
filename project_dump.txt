@@ -1,0 +1,317 @@
+===== FILE: .\.gitignore =====
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+.env
+
+# Editors
+.vscode/
+.idea/
+
+# Dataset
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Generated outputs
+outputs/*
+!outputs/.gitkeep
+
+# Model checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# System files
+.DS_Store
+Thumbs.db
+
+===== FILE: .\README.md =====
+# ♠ Deep PokerLog ♥
+
+**Loss Angeles** · University project in Neuro-Symbolic AI · DeepProbLog
+
+> Two card images. One probabilistic winner.
+
+## Project Goal
+
+We want to build and compare two AI models. Both models receive **two card images** and predict one of three results: **Player 1 wins, Draw, or Player 2 wins**.
+
+- **Neuro-symbolic model (DeepProbLog):** A neural network predicts the suit of each card. ProbLog rules use these predictions to determine the game result and help train the network.
+- **Neural baseline:** A neural network looks at both images and predicts the result directly, without explicit logic rules.
+
+The game uses only three suits: **hearts, clubs, and spades**. Card ranks do not matter. Diamonds and jokers are not used.
+
+### Game Rules
+
+- Hearts beat clubs.
+- Clubs beat spades.
+- Spades beat hearts.
+- Two cards of the same suit result in a draw.
+
+## Conda Environment
+
+Run these commands from the **project root folder**:
+
+```bash
+conda env create -f environment.yml
+conda activate deep-pokerlog
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+python -m pytest -q
+```
+
+
+## Run project
+
+```bash
+python -m deep_pokerlog
+```
+
+`environment.yml` creates the Conda environment. `requirements.txt` lists the Python packages. 
+
+**Python version:** 3.11.
+
+**PyTorch:** If you need a specific CUDA version or a CPU-only installation, follow the [official PyTorch installation instructions](https://pytorch.org/get-started/previous-versions/).
+
+**DeepProbLog:** Version 2.1.0 uses `problog` and `pysdd`, which are installed as dependencies. Our first prototype uses **exact inference**, so we do not plan to use the optional SWI-Prolog/PySwip approximate inference setup.
+
+
+## Dataset
+
+Source: [Cards Image Dataset — Classification (Kaggle)](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification)
+
+Download the dataset and place it in:
+
+```text
+data/raw/cards/
+```
+
+The images are **not included** in this repository.
+
+**Avoiding data leakage:** Split the original card images into **train**, **validation**, and **test** sets **before** creating pairs of cards. Then create pairs separately inside each split. This prevents the same image from appearing in both training and testing.
+
+## Project Structure
+
+| Path | Purpose |
+|---|---|
+| `config/config.yaml` | Settings for the dataset, models, training, and evaluation |
+| `src/deep_pokerlog/data/` | Load card images and create image pairs |
+| `src/deep_pokerlog/models/` | Suit classifier and neural baseline |
+| `src/deep_pokerlog/logic/game.pl` | Neural predicates and game rules |
+| `src/deep_pokerlog/training/` | Train both models |
+| `src/deep_pokerlog/evaluation/` | Calculate accuracy, macro-F1, and training time |
+| `scripts/` | Setup checks and helper scripts |
+| `tests/` | Automated tests |
+| `outputs/` | Saved models, metrics, and plots |
+| `notebooks/` | Small experiments and exploration |
+
+## Current Status
+
+**Available:** Initial configuration files, Conda environment, dependencies, basic game rules, and logic tests.
+
+**Still to build:** Dataset loading, card-pair generation, PyTorch models, the Python–DeepProbLog connection, training, and evaluation.
+
+The current Python modules are starting points with TODO notes. **No models have been trained yet.**
+
+
+## Experiments
+
+We will train **both models** on **20%, 50%, and 100%** of the training data and compare:
+
+- **Accuracy**
+- **Macro-F1 score**
+- **Training time and computational cost**
+
+We will use the **same test set** and random seed for a fair comparison.
+
+## References
+
+- [DeepProbLog — Official Repository](https://github.com/ML-KULeuven/deepproblog)
+- [DeepProbLog on PyPI](https://pypi.org/project/deepproblog/)
+- [PyTorch — Previous Versions](https://pytorch.org/get-started/previous-versions/)
+
+===== FILE: .\environment.yml =====
+name: deep-pokerlog
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip>=24
+
+
+===== FILE: .\make_dump.py =====
+import os
+
+OUT = "project_dump.txt"
+EXTS = (".py", ".toml", ".yaml", ".yml", ".md", ".jsonl")
+NAMES = (".env.example", ".gitignore")
+SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "data",
+             ".pytest_cache", ".ruff_cache", ".mypy_cache", "node_modules"}
+
+with open(OUT, "w", encoding="utf-8") as out:
+    for dirpath, dirnames, filenames in os.walk("."):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for fn in sorted(filenames):
+            if fn == ".env":          # never include secrets
+                continue
+            if fn.endswith(EXTS) or fn in NAMES:
+                path = os.path.join(dirpath, fn)
+                out.write(f"===== FILE: {path} =====\n")
+                try:
+                    with open(path, "r", encoding="utf-8") as f:
+                        out.write(f.read())
+                except Exception as e:
+                    out.write(f"[could not read: {e}]")
+                out.write("\n\n")
+
+print(f"Wrote {OUT}")
+
+===== FILE: .\pyproject.toml =====
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-pokerlog"
+version = "0.1.0"
+description = "A neuro-symbolic card game using DeepProbLog"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+deep-pokerlog = "deep_pokerlog.main:main"
+
+===== FILE: .\config\config.yaml =====
+project:
+  name: "Deep PokerLog"
+  team: "Loss Angeles"
+  seed: 69
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+game:
+  suits:
+    - hearts
+    - clubs
+    - spades
+
+model:
+  device: "auto"
+
+  cnn:
+    input_size: 128
+    input_channels: 3
+    conv_channels: [32, 64, 128]
+    kernel_size: 3
+    dropout: 0.25
+
+training:
+  fractions: [0.2, 0.5, 1.0]
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: "adam"
+
+deepproblog:
+  inference: "exact"
+
+outputs:
+  dir: "outputs"
+
+===== FILE: .\src\deep_pokerlog\__init__.py =====
+"""Deep PokerLog - Loss Angeles."""
+__version__ = "0.1.0"
+
+
+===== FILE: .\src\deep_pokerlog\__main__.py =====
+from deep_pokerlog.main import main
+
+
+if __name__ == "__main__":
+    main()
+
+===== FILE: .\src\deep_pokerlog\main.py =====
+from pathlib import Path
+
+import yaml
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config" / "config.yaml"
+
+
+def load_config() -> dict:
+    with CONFIG_PATH.open("r", encoding="utf-8") as file:
+        return yaml.safe_load(file)
+
+
+def main() -> None:
+    # Load configuration
+    config = load_config()
+
+    # Start application
+    print(f"Project: {config['project']['name']}")
+    print(f"Team: {config['project']['team']}")
+
+    # TODO: Initialize dataset
+    # TODO: Initialize models
+    # TODO: Train models
+    # TODO: Evaluate results
+
+
+if __name__ == "__main__":
+    main()
+
+===== FILE: .\src\deep_pokerlog\evaluation\__init__.py =====
+
+
+===== FILE: .\src\deep_pokerlog\evaluation\metrics.py =====
+
+
+===== FILE: .\src\deep_pokerlog\models\__init__.py =====
+"""Architetture neurali comparabili per DeepProbLog e baseline."""
+
+
+===== FILE: .\src\deep_pokerlog\models\baseline.py =====
+
+
+===== FILE: .\src\deep_pokerlog\models\suit_classifier.py =====
+
+
+===== FILE: .\src\deep_pokerlog\training\__init__.py =====
+
+
+===== FILE: .\src\deep_pokerlog\training\train_baseline.py =====
+
+
+===== FILE: .\src\deep_pokerlog\training\train_deepproblog.py =====
+
+
+===== FILE: .\tests\test_config.py =====
+from pathlib import Path
+import yaml
+
+
+def test_config_fractions_and_split():
+    root = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((root / "config" / "config.yaml").read_text(encoding="utf-8"))
+    assert abs(sum(config["data"]["split"][s] for s in ("train", "val", "test")) - 1.0) < 1e-9
+    assert config["training"]["fractions"] == [0.2, 0.5, 1.0]
+    assert config["models"]["suit_classifier"]["num_classes"] == 3
+    assert config["models"]["baseline"]["num_classes"] == 3
+
+
