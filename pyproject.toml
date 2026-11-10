@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-pokerlog"
+version = "0.1.0"
+description = "A neuro-symbolic card game using DeepProbLog"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+deep-pokerlog = "deep_pokerlog.main:main"

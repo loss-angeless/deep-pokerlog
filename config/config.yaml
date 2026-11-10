@@ -1,0 +1,37 @@
+project:
+  name: "Deep PokerLog"
+  team: "Loss Angeles"
+  seed: 69
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+game:
+  suits:
+    - hearts
+    - clubs
+    - spades
+
+model:
+  device: "auto"
+
+  cnn:
+    input_size: 128
+    input_channels: 3
+    conv_channels: [32, 64, 128]
+    kernel_size: 3
+    dropout: 0.25
+
+training:
+  fractions: [0.2, 0.5, 1.0]
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: "adam"
+
+deepproblog:
+  inference: "exact"
+
+outputs:
+  dir: "outputs"
