@@ -16,10 +16,7 @@ venv/
 .idea/
 
 # Dataset
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+src/deep_pokerlog/data/cards-image-datasetclassification/
 
 # Generated outputs
 outputs/*
