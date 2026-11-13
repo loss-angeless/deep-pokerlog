@@ -3,3 +3,5 @@ torch==2.6.0
 torchvision==0.21.0
 PyYAML>=6.0,<7.0
 pytest
+kagglehub[pandas-dataset]
+pandas

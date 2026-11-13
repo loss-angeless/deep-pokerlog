@@ -4,14 +4,46 @@ project:
   seed: 69
 
 data:
-  raw_dir: "data/raw"
-  processed_dir: "data/processed"
+  kaggle_id: "gpiosenka/cards-image-datasetclassification"
+  processed_dir: "src/deep_pokerlog/data/cards-image-datasetclassification"
+  pairs_dir: "src/deep_pokerlog/data/pairs"
+
+  splits:
+    train:
+      pairs_per_outcome: 10000
+    valid:
+      pairs_per_outcome: 2000
+    test:
+      pairs_per_outcome: 2000
+
+  preprocessing:
+    allowed_suits:
+      - hearts
+      - clubs
+      - spades
+    excluded_classes:
+      - diamonds
+      - joker
+
+    image_extensions:
+      - .jpg
+      - .jpeg
+      - .png
+      - .webp
+
+    filter_csv: true
+    max_generation_attempts_multiplier: 100
 
 game:
   suits:
     - hearts
     - clubs
     - spades
+
+  outcomes:
+    - P1_WINS
+    - P2_WINS
+    - DRAW
 
 model:
   device: "auto"
