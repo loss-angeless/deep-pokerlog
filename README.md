@@ -39,6 +39,13 @@ python -m pytest -q
 python -m deep_pokerlog
 ```
 
+At present, the main entry point prepares the dataset and then exits. On the
+first run it downloads the original images and creates the three pair CSVs.
+Later runs verify the images and reuse the CSVs if they match the current seed,
+pair counts and input images. Missing or modified CSVs are regenerated without
+downloading a complete local image dataset again. Training and evaluation are
+not started yet.
+
 `environment.yml` creates the Conda environment. `requirements.txt` lists the Python packages. 
 
 **Python version:** 3.11.
@@ -52,15 +59,45 @@ python -m deep_pokerlog
 
 Source: [Cards Image Dataset — Classification (Kaggle)](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification)
 
-Download the dataset and place it in:
+Prepare the dataset from the project root after installing the project:
+
+```bash
+python -m deep_pokerlog.data.dataset
+```
+
+The script reads the Kaggle ID, paths, seed and pair counts from
+`config/config.yaml`. It downloads the original files into:
 
 ```text
 data/raw/cards/
 ```
 
-The images are **not included** in this repository.
+The original images and metadata are kept unchanged. Diamonds and jokers are
+ignored when selecting images for pairs. Generated CSVs are saved in
+`data/processed/{train,valid,test}_pairs.csv`; images and generated CSVs are
+excluded from Git. A local file manifest detects incomplete copies and avoids
+copying a complete dataset again. KaggleHub maintains its own download cache.
 
-**Avoiding data leakage:** Split the original card images into **train**, **validation**, and **test** sets **before** creating pairs of cards. Then create pairs separately inside each split. This prevents the same image from appearing in both training and testing.
+**Avoiding data leakage:** The existing Kaggle **train**, **valid** and **test**
+image splits are retained. Before generating pairs separately within each split,
+the script checks that no byte-identical image occurs across splits; it stops
+with an error if it finds one. No new split percentages are applied.
+
+Each CSV contains `image_x,image_y,suit_x,suit_y,outcome`. Image paths are relative
+to `data.raw_dir`, not to the CSV directory. Each split has the configured
+`pairs_per_outcome` examples for each of the three outcomes. An image is never
+paired with itself; ordered win pairs and unordered draw pairs are unique.
+
+The fixed class order is defined in `src/deep_pokerlog/game.py`:
+`SUITS = (hearts, clubs, spades)` and
+`OUTCOMES = (player1, draw, player2)`. Models should import these constants when
+mapping labels to indices. Sorted image lists and the configured seed make pair
+generation reproducible for the same input files.
+
+The old CSVs under `src/deep_pokerlog/data/pairs/` have been removed. Regenerate
+them with the command above; the new columns and outcome labels follow the
+shared interface. Existing datasets in the old source-code directory are not
+moved or deleted automatically.
 
 ## Project Structure
 
@@ -79,9 +116,11 @@ The images are **not included** in this repository.
 
 ## Current Status
 
-**Available:** Initial configuration files, Conda environment, dependencies, basic game rules, and logic tests.
+**Available:** Configuration, Conda environment, dataset download and pair
+preparation, shared game constants, and dataset tests.
 
-**Still to build:** Dataset loading, card-pair generation, PyTorch models, the Python–DeepProbLog connection, training, and evaluation.
+**Still to build:** Model-facing image loaders, PyTorch models, the
+Python–DeepProbLog connection, training, and evaluation.
 
 The current Python modules are starting points with TODO notes. **No models have been trained yet.**
 

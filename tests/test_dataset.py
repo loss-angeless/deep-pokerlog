@@ -1,173 +1,241 @@
+import shutil
+import os
+import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
-# Add src to the Python import path.
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from deep_pokerlog.data.dataset import (
-    RULES,
-    generate_pairs,
-    get_suit,
-    is_target
-)
+from deep_pokerlog.data import dataset
+from deep_pokerlog.game import OUTCOMES, RULES, SUITS
+import yaml
 
 
 @pytest.fixture
-def fake_images(tmp_path):
-    """
-    Create a temporary dataset with five fake images
-    for each suit.
-    """
+def source(tmp_path):
+    root = tmp_path / "kaggle-cache"
+    for split in dataset.SPLITS:
+        for suit in (*SUITS, "diamonds"):
+            folder = root / split / f"ace of {suit}"
+            folder.mkdir(parents=True)
+            for i in range(5):
+                (folder / f"{i}.jpg").write_bytes(f"{split}-{suit}-{i}".encode())
+        (root / split / "joker").mkdir()
+        (root / split / "joker/0.jpg").write_bytes(f"{split}-joker".encode())
+    (root / "cards.csv").write_text("original metadata\n", encoding="utf-8")
+    return root
 
-    images = {
-        "hearts": [],
-        "clubs": [],
-        "spades": []
+
+@pytest.fixture
+def config(tmp_path):
+    return {
+        "project": {"seed": 69},
+        "data": {
+            "kaggle_id": "test/cards",
+            "raw_dir": str(tmp_path / "data/raw/cards"),
+            "pairs_dir": str(tmp_path / "data/processed"),
+            "splits": {split: {"pairs_per_outcome": 4} for split in dataset.SPLITS},
+        },
     }
 
-    for suit in images:
 
-        class_dir = tmp_path / "train" / f"ace_of_{suit}"
-        class_dir.mkdir(parents=True)
+@pytest.fixture
+def downloader(monkeypatch, source):
+    calls = []
 
-        for i in range(5):
+    def download(kaggle_id):
+        calls.append(kaggle_id)
+        return str(source)
 
-            image_path = class_dir / f"image_{i}.jpg"
-
-            # Empty files are sufficient:
-            # the pair generator only needs their paths.
-            image_path.touch()
-
-            images[suit].append(image_path)
-
-    return tmp_path, images
+    monkeypatch.setitem(sys.modules, "kagglehub", SimpleNamespace(dataset_download=download))
+    return calls
 
 
-def test_get_suit():
-
-    assert get_suit("ace_of_hearts", ["hearts", "clubs", "spades"]) == "hearts"
-    assert get_suit("king of clubs", ["hearts", "clubs", "spades"]) == "clubs"
-    assert get_suit("queen_of_spades", ["hearts", "clubs", "spades"]) == "spades"
-
-    assert get_suit("ace_of_diamonds", ["hearts", "clubs", "spades"]) is None
-
-
-def test_is_target():
-
-    assert is_target("ace_of_diamonds", ["diamond", "joker"])
-    assert is_target("joker", ["diamond", "joker"])
-
-    assert not is_target("ace_of_hearts", ["diamond", "joker"])
-
-
-def test_pair_generation(fake_images):
-
-    dataset_dir, images = fake_images
-
-    df = generate_pairs(
-        images=images,
-        dataset_dir=dataset_dir,
-        n_per_outcome=4,
-        random_seed=42
-    )
-
-    # Three balanced outcomes, four examples each.
-    assert len(df) == 12
-
-    assert df["outcome"].value_counts().to_dict() == {
-        "P1_WINS": 4,
-        "P2_WINS": 4,
-        "DRAW": 4
+def test_fixed_class_order_and_all_rules():
+    assert SUITS == ("hearts", "clubs", "spades")
+    assert OUTCOMES == ("player1", "draw", "player2")
+    assert RULES == {
+        ("hearts", "hearts"): "draw", ("clubs", "clubs"): "draw",
+        ("spades", "spades"): "draw", ("hearts", "clubs"): "player1",
+        ("clubs", "spades"): "player1", ("spades", "hearts"): "player1",
+        ("clubs", "hearts"): "player2", ("spades", "clubs"): "player2",
+        ("hearts", "spades"): "player2",
     }
 
-    # Every outcome must follow the game rules.
-    for _, row in df.iterrows():
 
-        expected_outcome = RULES[
-            (row["suit1"], row["suit2"])
-        ]
-
-        assert row["outcome"] == expected_outcome
-
-    # The same physical card cannot play against itself.
-    assert all(df["image1"] != df["image2"])
+@pytest.mark.parametrize("name,expected", [
+    ("ace_of_hearts", "hearts"), ("king of clubs", "clubs"),
+    ("queen-of-spades", "spades"), ("ace of diamonds", None), ("joker", None),
+])
+def test_get_suit(name, expected):
+    assert dataset.get_suit(name) == expected
 
 
-def test_no_duplicate_pairs(fake_images):
+def test_download_repairs_partial_copy_and_reuses_complete_copy(config, downloader):
+    raw, _ = dataset.get_paths(config)
+    raw.mkdir(parents=True)
+    (raw / "README.txt").touch()
+    dataset.download_dataset(config, raw)
+    assert downloader == ["test/cards"]
+    dataset.download_dataset(config, raw)
+    assert len(downloader) == 1
+    image = raw / "valid/ace of hearts/0.jpg"
+    image.unlink()
+    dataset.download_dataset(config, raw)
+    assert len(downloader) == 2
+    assert image.is_file()
+    image.write_bytes(b"truncated")
+    dataset.download_dataset(config, raw)
+    assert len(downloader) == 3
+    assert image.read_bytes() == b"valid-hearts-0"
 
-    dataset_dir, images = fake_images
 
-    df = generate_pairs(
-        images=images,
-        dataset_dir=dataset_dir,
-        n_per_outcome=4,
-        random_seed=42
+def test_failed_copy_is_not_marked_complete(config, downloader, monkeypatch):
+    raw, _ = dataset.get_paths(config)
+    copytree = shutil.copytree
+
+    def fail(*args, **kwargs):
+        raise OSError("interrupted copy")
+
+    monkeypatch.setattr(dataset.shutil, "copytree", fail)
+    with pytest.raises(OSError, match="interrupted"):
+        dataset.download_dataset(config, raw)
+    assert not (raw / dataset.DOWNLOAD_MANIFEST).exists()
+    monkeypatch.setattr(dataset.shutil, "copytree", copytree)
+    dataset.download_dataset(config, raw)
+    assert len(downloader) == 2
+
+
+def test_pipeline_preserves_raw_data_and_generates_valid_disjoint_pairs(config, downloader, source):
+    dataset.prepare_dataset(config)
+    raw, output = dataset.get_paths(config)
+    for original in source.rglob("*"):
+        if original.is_file():
+            assert (raw / original.relative_to(source)).read_bytes() == original.read_bytes()
+    split_paths = []
+    first_csvs = {}
+    for split in dataset.SPLITS:
+        csv = output / f"{split}_pairs.csv"
+        first_csvs[split] = csv.read_bytes()
+        frame = pd.read_csv(csv)
+        assert tuple(frame.columns) == dataset.PAIR_COLUMNS
+        assert frame["outcome"].value_counts().to_dict() == dict.fromkeys(OUTCOMES, 4)
+        keys = []
+        paths = set()
+        for row in frame.to_dict("records"):
+            x, y = row["image_x"], row["image_y"]
+            assert x != y
+            assert RULES[row["suit_x"], row["suit_y"]] == row["outcome"]
+            for name, suit in [(x, row["suit_x"]), (y, row["suit_y"])]:
+                assert not Path(name).is_absolute()
+                assert name.startswith(split + "/")
+                assert (raw / name).is_file()
+                assert dataset.get_suit(Path(name).parent.name) == suit
+                paths.add(name)
+            keys.append(tuple(sorted((x, y))) if row["outcome"] == "draw" else (x, y))
+        assert len(keys) == len(set(keys))
+        split_paths.append(paths)
+    assert all(not a & b for i, a in enumerate(split_paths) for b in split_paths[i + 1:])
+    dataset.prepare_dataset(config)
+    assert len(downloader) == 1
+    assert all((output / f"{split}_pairs.csv").read_bytes() == content
+               for split, content in first_csvs.items())
+
+
+def test_reproducibility_with_different_file_order(source):
+    images = dataset.collect_images(source / "train")
+    reversed_images = {suit: list(reversed(paths)) for suit, paths in images.items()}
+    assert dataset.generate_pairs(images, source, 4, 42).equals(
+        dataset.generate_pairs(reversed_images, source, 4, 42)
     )
 
-    # Wins are ordered, while draws are unordered.
-    pair_keys = []
 
-    for _, row in df.iterrows():
-
-        if row["outcome"] == "DRAW":
-
-            key = tuple(sorted([
-                row["image1"],
-                row["image2"]
-            ]))
-
-        else:
-
-            key = (
-                row["image1"],
-                row["image2"]
-            )
-
-        pair_keys.append(key)
-
-    assert len(pair_keys) == len(set(pair_keys))
+def test_content_leakage_stops_before_writing_csvs(config, downloader, source):
+    shutil.copyfile(source / "train/ace of hearts/0.jpg", source / "test/ace of clubs/3.jpg")
+    with pytest.raises(ValueError, match="shared between train and test"):
+        dataset.prepare_dataset(config)
+    assert not dataset.get_paths(config)[1].exists()
 
 
-def test_reproducibility(fake_images):
-
-    dataset_dir, images = fake_images
-
-    df1 = generate_pairs(
-        images,
-        dataset_dir,
-        n_per_outcome=4,
-        random_seed=42
-    )
-
-    df2 = generate_pairs(
-        images,
-        dataset_dir,
-        n_per_outcome=4,
-        random_seed=42
-    )
-
-    # Same seed and same input must produce the same dataset.
-    assert df1.equals(df2)
+def test_impossible_pair_count_fails_immediately(source):
+    images = dataset.collect_images(source / "train")
+    with pytest.raises(ValueError, match="only 30 available"):
+        dataset.generate_pairs(images, source, 31, 42)
 
 
-def test_relative_paths(fake_images):
+def test_missing_suit_is_rejected(source):
+    for image in (source / "train/ace of hearts").iterdir():
+        image.unlink()
+    with pytest.raises(ValueError, match="Missing images"):
+        dataset.collect_images(source / "train")
 
-    dataset_dir, images = fake_images
 
-    df = generate_pairs(
-        images,
-        dataset_dir,
-        n_per_outcome=4,
-        random_seed=42
-    )
+def test_main_prepares_once_then_exits_without_regenerating(config, downloader, monkeypatch, capsys):
+    from deep_pokerlog import main as app
 
-    # Paths must not depend on the absolute location
-    # of the project on the computer.
-    for path in df["image1"]:
-        assert not Path(path).is_absolute()
+    config["project"].update(name="Test project", team="Test team")
+    monkeypatch.setattr(app, "load_config", lambda: config)
+    app.main()
+    assert "Dataset ready" in capsys.readouterr().out
+    _, output = dataset.get_paths(config)
+    mtimes = {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
 
-    for path in df["image2"]:
-        assert not Path(path).is_absolute()
+    def fail(*args, **kwargs):
+        pytest.fail("Complete dataset must not be regenerated")
+
+    monkeypatch.setattr(dataset, "generate_pairs", fail)
+    app.main()
+    assert "Dataset already complete" in capsys.readouterr().out
+    assert len(downloader) == 1
+    assert mtimes == {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
+
+
+@pytest.mark.parametrize("change", ["missing_csv", "modified_csv", "seed", "pair_count"])
+def test_existing_images_reused_when_pairs_need_refresh(config, downloader, change):
+    dataset.prepare_dataset(config)
+    _, output = dataset.get_paths(config)
+    csv = output / "valid_pairs.csv"
+    original = csv.read_bytes()
+    if change == "missing_csv":
+        csv.unlink()
+    elif change == "modified_csv":
+        csv.write_bytes(b"incomplete CSV\n")
+    elif change == "seed":
+        config["project"]["seed"] += 1
+    else:
+        config["data"]["splits"]["valid"]["pairs_per_outcome"] = 5
+    dataset.prepare_dataset(config)
+    assert len(downloader) == 1
+    if change in {"missing_csv", "modified_csv"}:
+        assert csv.read_bytes() == original
+    elif change == "seed":
+        assert csv.read_bytes() != original
+    else:
+        assert len(pd.read_csv(csv)) == 15
+
+
+def test_package_entry_point_from_another_directory(config, source, tmp_path):
+    """Exercise python -m deep_pokerlog with real config loading and fake Kaggle."""
+    root = tmp_path / "checkout"
+    package = Path(dataset.__file__).resolve().parents[1]
+    shutil.copytree(package, root / "src/deep_pokerlog", ignore=shutil.ignore_patterns("__pycache__"))
+    (root / "config").mkdir()
+    config["project"].update(name="CLI project", team="CLI team")
+    (root / "config/config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
+    stub = root / "src/kagglehub.py"
+    stub.write_text(f"def dataset_download(kaggle_id):\n    return {str(source)!r}\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONDONTWRITEBYTECODE="1")
+    first = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
+                           env=env, capture_output=True, text=True, timeout=30)
+    assert first.returncode == 0, first.stderr
+    assert "Saved 12 pairs" in first.stdout
+    assert "Dataset ready" in first.stdout
+    stub.write_text("raise RuntimeError('Download must not be called again')\n", encoding="utf-8")
+    second = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
+                            env=env, capture_output=True, text=True, timeout=30)
+    assert second.returncode == 0, second.stderr
+    assert "Dataset already complete" in second.stdout

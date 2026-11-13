@@ -1,15 +1,4 @@
-from pathlib import Path
-
-import yaml
-
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_PATH = PROJECT_ROOT / "config" / "config.yaml"
-
-
-def load_config() -> dict:
-    with CONFIG_PATH.open("r", encoding="utf-8") as file:
-        return yaml.safe_load(file)
+from deep_pokerlog.data.dataset import load_config, prepare_dataset
 
 
 def main() -> None:
@@ -20,7 +9,9 @@ def main() -> None:
     print(f"Project: {config['project']['name']}")
     print(f"Team: {config['project']['team']}")
 
-    # TODO: Initialize dataset
+    prepare_dataset(config)
+    print("Dataset ready. Training and evaluation are not implemented yet.")
+
     # TODO: Initialize models
     # TODO: Train models
     # TODO: Evaluate results
