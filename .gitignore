@@ -30,3 +30,7 @@ outputs/*
 # System files
 .DS_Store
 Thumbs.db
+
+# Local source dump helper and generated dump
+/make_dump.py
+/project_dump.txt
