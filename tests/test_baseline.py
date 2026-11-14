@@ -61,9 +61,11 @@ def test_swapping_the_cards_changes_the_output(model):
 
 def test_build_from_config():
     config = load_config()
+    config["model"]["baseline"]["hidden_size"] = 37
     model = BaselineNet.from_config(config)
     cnn = config["model"]["cnn"]
     assert model.encoder.out_features == cnn["conv_channels"][-1]
+    assert model.head[0].out_features == 37
     model.eval()
     size = cnn["input_size"]
     with torch.no_grad():

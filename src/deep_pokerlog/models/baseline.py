@@ -8,36 +8,7 @@ import torch
 from torch import nn
 
 from deep_pokerlog.game import OUTCOMES
-
-
-class CardEncoder(nn.Module):
-    """Small CNN that turns one card image into a feature vector.
-
-    The same encoder can be used by the suit classifier, so that both
-    approaches share the same neural part and the comparison is fair.
-    """
-
-    def __init__(self, in_channels=3, conv_channels=(32, 64, 128), kernel_size=3):
-        super().__init__()
-        layers = []
-        prev = in_channels
-        # One block per entry in conv_channels: conv -> batch norm -> relu -> pool.
-        for channels in conv_channels:
-            layers += [
-                nn.Conv2d(prev, channels, kernel_size, padding=kernel_size // 2),
-                nn.BatchNorm2d(channels),
-                nn.ReLU(inplace=True),
-                nn.MaxPool2d(2),
-            ]
-            prev = channels
-        # Average over the whole image, so any input size gives the same vector size.
-        layers += [nn.AdaptiveAvgPool2d(1), nn.Flatten()]
-        self.layers = nn.Sequential(*layers)
-        self.out_features = prev
-
-    def forward(self, image):
-        # (B, C, H, W) -> (B, out_features)
-        return self.layers(image)
+from deep_pokerlog.models.encoder import CardEncoder
 
 
 class BaselineNet(nn.Module):
@@ -50,7 +21,6 @@ class BaselineNet(nn.Module):
 
     def __init__(
         self,
-        in_channels=3,
         conv_channels=(32, 64, 128),
         kernel_size=3,
         dropout=0.25,
@@ -58,7 +28,7 @@ class BaselineNet(nn.Module):
     ):
         super().__init__()
         # Shared weights: the same encoder looks at both cards.
-        self.encoder = CardEncoder(in_channels, conv_channels, kernel_size)
+        self.encoder = CardEncoder(conv_channels, kernel_size)
         features = self.encoder.out_features
         # The head gets [card x, card y] side by side, so the order is kept.
         # No BatchNorm1d here: it breaks with a single example in train mode.
@@ -79,11 +49,11 @@ class BaselineNet(nn.Module):
 
     @classmethod
     def from_config(cls, config):
-        """Build the model from the "model.cnn" section of config.yaml."""
+        """Read the common CNN settings and the baseline-specific head size."""
         cnn = config["model"]["cnn"]
         return cls(
-            in_channels=cnn["input_channels"],
             conv_channels=tuple(cnn["conv_channels"]),
             kernel_size=cnn["kernel_size"],
             dropout=cnn["dropout"],
+            hidden_size=config["model"]["baseline"]["hidden_size"],
         )

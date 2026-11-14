@@ -39,12 +39,28 @@ python -m pytest -q
 python -m deep_pokerlog
 ```
 
-At present, the main entry point prepares the dataset and then exits. On the
+At present, the main entry point prepares the dataset, initializes the baseline
+and suit classifier, and then exits. On the
 first run it downloads the original images and creates the three pair CSVs.
 Later runs verify the images and reuse the CSVs if they match the current seed,
 pair counts and input images. Missing or modified CSVs are regenerated without
 downloading a complete local image dataset again. Training and evaluation are
-not started yet.
+not started yet. The models use independent weights and the configured device
+(`auto` selects CUDA when available, otherwise CPU).
+
+## Models
+
+Both models use the RGB `CardEncoder` architecture in `models/encoder.py`, with
+independent encoder instances. Inputs always have three channels; no grayscale
+or other image conversion is added. The common convolution settings come from
+`model.cnn`; `model.baseline.hidden_size` controls the baseline's hidden layer.
+
+- `BaselineNet(image_x, image_y)` returns `(B, 3)` outcome logits in the order
+  `[player1, draw, player2]`. Its encoder weights are shared between the two cards.
+- `SuitClassifier(image)` returns `(B, 3)` suit logits in the order
+  `[hearts, clubs, spades]`. Reuse the same classifier instance for both cards
+  within the DeepProbLog system. The suit head is a single linear layer.
+
 
 `environment.yml` creates the Conda environment. `requirements.txt` lists the Python packages. 
 
@@ -119,8 +135,9 @@ moved or deleted automatically.
 **Available:** Configuration, Conda environment, dataset download and pair
 preparation, shared game constants, and dataset tests.
 
-**Still to build:** Model-facing image loaders, PyTorch models, the
-Python–DeepProbLog connection, training, and evaluation.
+**Still to build:** Model-facing image loaders, the Python–DeepProbLog connection,
+training, and evaluation. Both initial CNNs are implemented and tested on synthetic
+inputs; no models have been trained yet.
 
 The current Python modules are starting points with TODO notes. **No models have been trained yet.**
 
