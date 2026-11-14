@@ -34,6 +34,11 @@ def source(tmp_path):
 def config(tmp_path):
     return {
         "project": {"seed": 69},
+        "model": {
+            "device": "cpu",
+            "cnn": {"input_size": 32, "conv_channels": [8, 16], "kernel_size": 3, "dropout": 0.25},
+            "baseline": {"hidden_size": 16},
+        },
         "data": {
             "kaggle_id": "test/cards",
             "raw_dir": str(tmp_path / "data/raw/cards"),
@@ -180,7 +185,10 @@ def test_main_prepares_once_then_exits_without_regenerating(config, downloader, 
     config["project"].update(name="Test project", team="Test team")
     monkeypatch.setattr(app, "load_config", lambda: config)
     app.main()
-    assert "Dataset ready" in capsys.readouterr().out
+    messages = capsys.readouterr().out
+    assert "Dataset ready" in messages
+    assert "Baseline initialized" in messages
+    assert "Suit classifier initialized" in messages
     _, output = dataset.get_paths(config)
     mtimes = {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
 
@@ -234,6 +242,8 @@ def test_package_entry_point_from_another_directory(config, source, tmp_path):
     assert first.returncode == 0, first.stderr
     assert "Saved 12 pairs" in first.stdout
     assert "Dataset ready" in first.stdout
+    assert "Baseline initialized" in first.stdout
+    assert "Suit classifier initialized" in first.stdout
     stub.write_text("raise RuntimeError('Download must not be called again')\n", encoding="utf-8")
     second = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
                             env=env, capture_output=True, text=True, timeout=30)
