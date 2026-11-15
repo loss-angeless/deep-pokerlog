@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 import pytest
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -18,12 +19,14 @@ import yaml
 @pytest.fixture
 def source(tmp_path):
     root = tmp_path / "kaggle-cache"
-    for split in dataset.SPLITS:
-        for suit in (*SUITS, "diamonds"):
+    for split_index, split in enumerate(dataset.SPLITS):
+        for suit_index, suit in enumerate((*SUITS, "diamonds")):
             folder = root / split / f"ace of {suit}"
             folder.mkdir(parents=True)
             for i in range(5):
-                (folder / f"{i}.jpg").write_bytes(f"{split}-{suit}-{i}".encode())
+                Image.new("RGB", (20, 12), (
+                    split_index * 80, suit_index * 60, i * 50
+                )).save(folder / f"{i}.jpg")
         (root / split / "joker").mkdir()
         (root / split / "joker/0.jpg").write_bytes(f"{split}-joker".encode())
     (root / "cards.csv").write_text("original metadata\n", encoding="utf-8")
@@ -34,6 +37,7 @@ def source(tmp_path):
 def config(tmp_path):
     return {
         "project": {"seed": 69},
+        "deepproblog": {"inference": "exact"},
         "model": {
             "device": "cpu",
             "cnn": {"input_size": 32, "conv_channels": [8, 16], "kernel_size": 3, "dropout": 0.25},
@@ -89,6 +93,7 @@ def test_download_repairs_partial_copy_and_reuses_complete_copy(config, download
     dataset.download_dataset(config, raw)
     assert len(downloader) == 1
     image = raw / "valid/ace of hearts/0.jpg"
+    original = image.read_bytes()
     image.unlink()
     dataset.download_dataset(config, raw)
     assert len(downloader) == 2
@@ -96,7 +101,7 @@ def test_download_repairs_partial_copy_and_reuses_complete_copy(config, download
     image.write_bytes(b"truncated")
     dataset.download_dataset(config, raw)
     assert len(downloader) == 3
-    assert image.read_bytes() == b"valid-hearts-0"
+    assert image.read_bytes() == original
 
 
 def test_failed_copy_is_not_marked_complete(config, downloader, monkeypatch):
@@ -189,6 +194,7 @@ def test_main_prepares_once_then_exits_without_regenerating(config, downloader, 
     assert "Dataset ready" in messages
     assert "Baseline initialized" in messages
     assert "Suit classifier initialized" in messages
+    assert "DeepProbLog connected: P(player1)=" in messages
     _, output = dataset.get_paths(config)
     mtimes = {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
 
@@ -244,6 +250,7 @@ def test_package_entry_point_from_another_directory(config, source, tmp_path):
     assert "Dataset ready" in first.stdout
     assert "Baseline initialized" in first.stdout
     assert "Suit classifier initialized" in first.stdout
+    assert "DeepProbLog connected: P(player1)=" in first.stdout
     stub.write_text("raise RuntimeError('Download must not be called again')\n", encoding="utf-8")
     second = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
                             env=env, capture_output=True, text=True, timeout=30)
