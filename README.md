@@ -144,12 +144,23 @@ moved or deleted automatically.
 ## Current Status
 
 **Available:** Configuration, Conda environment, dataset download and pair
-preparation, shared game constants, DeepProbLog pair queries and lazy image
-tensor sources, and dataset tests.
+preparation, both CNNs, and exact DeepProbLog inference connected to the suit
+classifier and each split's image tensor source.
 
-**Still to build:** Connecting the query datasets and suit classifier to a
-DeepProbLog `Model`, training, and evaluation. Both initial CNNs are implemented
-and tested on synthetic inputs; no models have been trained yet.
+Running `python -m deep_pokerlog` prepares the dataset, initializes both models,
+and prints `P(player1)`, `P(draw)` and `P(player2)` for the first test pair. These
+are predictions from an untrained model, not evaluation metrics.
+
+`models/deepproblog.py` wraps the same `SuitClassifier` instance in a softmax
+adapter, registers it as `suit_net` with batching enabled, and loads
+`logic/CardGame.pl` with `ExactEngine`. The classifier itself still returns
+logits. `predict_outcomes(model, dataset, index)` returns a differentiable tensor
+in the shared `OUTCOMES` order; callers control train/eval mode and gradients.
+The adapter moves image batches to the classifier's device.
+
+**Still to build:** Training and evaluation. Integration tests cover all nine
+suit combinations, split source resolution, and gradients through exact
+inference into the real CNN.
 
 The current Python modules are starting points with TODO notes. **No models have been trained yet.**
 

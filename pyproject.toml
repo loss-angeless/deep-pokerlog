@@ -11,5 +11,8 @@ requires-python = ">=3.11"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+deep_pokerlog = ["logic/*.pl"]
+
 [project.scripts]
 deep-pokerlog = "deep_pokerlog.main:main"
