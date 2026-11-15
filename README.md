@@ -104,6 +104,17 @@ to `data.raw_dir`, not to the CSV directory. Each split has the configured
 `pairs_per_outcome` examples for each of the three outcomes. An image is never
 paired with itself; ordered win pairs and unordered draw pairs are unique.
 
+`deep_pokerlog.data.pairs.load_pair_datasets(config)` wraps these CSVs as
+DeepProbLog query datasets. Each split's `to_query(i)` creates a `play_game/3`
+query using numeric image terms such as `tensor(train(0))`. Each distinct image
+gets one index within its split, so pairs reuse the same term when they reference
+the same card. The `tensor_source` maps indices to lazily loaded, resized RGB
+images. Register each source with
+`model.add_tensor_source(split, datasets[split].tensor_source)`.
+`data/pairs.py` reads the prepared rows and creates outcome queries;
+`data/images.py` owns image loading, suit targets, and the tensor-source mapping.
+Pair generation and CSV writing remain in `data/dataset.py`.
+
 The fixed class order is defined in `src/deep_pokerlog/game.py`:
 `SUITS = (hearts, clubs, spades)` and
 `OUTCOMES = (player1, draw, player2)`. Models should import these constants when
@@ -120,9 +131,9 @@ moved or deleted automatically.
 | Path | Purpose |
 |---|---|
 | `config/config.yaml` | Settings for the dataset, models, training, and evaluation |
-| `src/deep_pokerlog/data/` | Load card images and create image pairs |
+| `src/deep_pokerlog/data/` | Load card images, create image pairs, and build DeepProbLog queries |
 | `src/deep_pokerlog/models/` | Suit classifier and neural baseline |
-| `src/deep_pokerlog/logic/game.pl` | Neural predicates and game rules |
+| `src/deep_pokerlog/logic/CardGame.pl` | Neural predicates and game rules |
 | `src/deep_pokerlog/training/` | Train both models |
 | `src/deep_pokerlog/evaluation/` | Calculate accuracy, macro-F1, and training time |
 | `scripts/` | Setup checks and helper scripts |
@@ -133,11 +144,12 @@ moved or deleted automatically.
 ## Current Status
 
 **Available:** Configuration, Conda environment, dataset download and pair
-preparation, shared game constants, and dataset tests.
+preparation, shared game constants, DeepProbLog pair queries and lazy image
+tensor sources, and dataset tests.
 
-**Still to build:** Model-facing image loaders, the Python–DeepProbLog connection,
-training, and evaluation. Both initial CNNs are implemented and tested on synthetic
-inputs; no models have been trained yet.
+**Still to build:** Connecting the query datasets and suit classifier to a
+DeepProbLog `Model`, training, and evaluation. Both initial CNNs are implemented
+and tested on synthetic inputs; no models have been trained yet.
 
 The current Python modules are starting points with TODO notes. **No models have been trained yet.**
 
