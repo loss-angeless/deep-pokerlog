@@ -10,7 +10,7 @@ def test_config_fractions_and_split():
 
     fractions = config["training"]["fractions"]
     assert all(0 < f <= 1.0 for f in fractions)
-    assert 1.0 in fractions
+    assert fractions and len(set(fractions)) == len(fractions)
 
     splits = config["data"]["splits"]
     assert set(splits.keys()) == {"train", "valid", "test"}

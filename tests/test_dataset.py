@@ -208,6 +208,41 @@ def test_main_prepares_once_then_exits_without_regenerating(config, downloader, 
     assert mtimes == {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
 
 
+def test_main_trains_baseline_from_existing_csvs(config, downloader, monkeypatch, tmp_path):
+    import json
+
+    import torch
+
+    from deep_pokerlog import main as app
+    from deep_pokerlog.models.baseline import BaselineNet
+
+    config["project"].update(name="Test project", team="Test team")
+    config["pipeline"] = {"stages": ["train"], "models": ["baseline"]}
+    config["training"] = {"fractions": [0.5], "epochs": 1, "batch_size": 4,
+                          "learning_rate": 0.001, "optimizer": "adam"}
+    config["outputs"] = {"dir": str(tmp_path / "outputs"), "experiment_name": "test"}
+    dataset.prepare_dataset(config)
+    _, pairs_dir = dataset.get_paths(config)
+    (pairs_dir / "test_pairs.csv").unlink()
+    monkeypatch.setattr(app, "load_config", lambda: config)
+    monkeypatch.setattr(app, "prepare_dataset", lambda _: pytest.fail("Unexpected preparation"))
+    app.main()
+
+    run = tmp_path / "outputs/test/baseline/fraction_0.5/seed_69"
+    history = pd.read_csv(run / "history.csv")
+    checkpoint = torch.load(run / "best.pt", map_location="cpu", weights_only=True)
+    assert checkpoint["epoch"] == 1
+    assert checkpoint["valid_loss"] == pytest.approx(history.loc[0, "valid_loss"])
+    indices = json.loads((run / "split.json").read_text())["train_indices"]
+    assert len(indices) == len(set(indices)) == 6
+    rows = dataset.read_pair_rows(pairs_dir, "train")
+    assert rows.iloc[indices]["outcome"].value_counts().to_dict() == dict.fromkeys(OUTCOMES, 2)
+    torch.manual_seed(config["project"]["seed"])
+    model = BaselineNet.from_config(checkpoint["config"])
+    assert not torch.equal(model.head[-1].weight, checkpoint["model_state_dict"]["head.3.weight"])
+    model.load_state_dict(checkpoint["model_state_dict"])
+
+
 @pytest.mark.parametrize("change", ["missing_csv", "modified_csv", "seed", "pair_count"])
 def test_existing_images_reused_when_pairs_need_refresh(config, downloader, change):
     dataset.prepare_dataset(config)

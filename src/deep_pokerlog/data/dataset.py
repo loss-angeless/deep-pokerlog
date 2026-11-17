@@ -31,6 +31,24 @@ def get_paths(config):
     )
 
 
+def read_pair_rows(pairs_dir, split):
+    """Read and validate a prepared pair CSV for either model."""
+    if split not in SPLITS:
+        raise ValueError(f"Unknown split {split!r}; expected one of {SPLITS}")
+    csv_path = Path(pairs_dir) / f"{split}_pairs.csv"
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"Missing pair CSV: {csv_path}. Run the prepare stage first.")
+    frame = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
+    if tuple(frame.columns) != PAIR_COLUMNS:
+        raise ValueError(f"Expected columns {PAIR_COLUMNS} in {csv_path}, got {tuple(frame.columns)}")
+    if frame.empty:
+        raise ValueError(f"Pair CSV is empty: {csv_path}")
+    invalid = frame.loc[~frame["outcome"].isin(OUTCOMES), "outcome"]
+    if not invalid.empty:
+        raise ValueError(f"Invalid outcome {invalid.iloc[0]!r} in {csv_path}")
+    return frame
+
+
 def get_suit(class_name):
     tokens = class_name.lower().replace("_", " ").replace("-", " ").split()
     return next((suit for suit in SUITS if suit in tokens), None)

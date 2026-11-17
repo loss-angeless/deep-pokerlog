@@ -39,14 +39,25 @@ python -m pytest -q
 python -m deep_pokerlog
 ```
 
-At present, the main entry point prepares the dataset, initializes the baseline
-and suit classifier, and then exits. On the
-first run it downloads the original images and creates the three pair CSVs.
-Later runs verify the images and reuse the CSVs if they match the current seed,
-pair counts and input images. Missing or modified CSVs are regenerated without
-downloading a complete local image dataset again. Training and evaluation are
-not started yet. The models use independent weights and the configured device
-(`auto` selects CUDA when available, otherwise CPU).
+Set `pipeline.stages` in `config/config.yaml` to choose what the command runs:
+
+- `[prepare]` downloads or reuses the dataset and prepares the pair CSVs.
+- `[train]` uses the prepared train and validation CSVs. Set `pipeline.models`
+  to `[baseline]` and choose fractions, epochs and batch size under `training`.
+- `[prepare, train]` prepares the dataset and then trains the baseline.
+- `[demo]` runs one DeepProbLog prediction with untrained weights using the
+  prepared CSVs.
+
+The device is configured under `model.device`. `auto` uses CUDA when available
+and CPU otherwise. `training.cpu_threads` controls CPU threads when set.
+Each training fraction starts with fresh weights and uses a reproducible sample
+that preserves the outcome proportions. Training evaluates the full validation
+split after each epoch and saves the checkpoint with the lowest validation loss.
+
+Look under `outputs/<experiment_name>/baseline/fraction_<fraction>/seed_<seed>/`
+for `best.pt` (weights, configuration and metadata), `history.csv` (loss,
+accuracy and timing per epoch), and `split.json` (selected row indices and CSV
+hashes). Set a new `outputs.experiment_name` for each rerun to keep earlier runs.
 
 ## Models
 
@@ -75,13 +86,8 @@ or other image conversion is added. The common convolution settings come from
 
 Source: [Cards Image Dataset — Classification (Kaggle)](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification)
 
-Prepare the dataset from the project root after installing the project:
-
-```bash
-python -m deep_pokerlog.data.dataset
-```
-
-The script reads the Kaggle ID, paths, seed and pair counts from
+Prepare the dataset by setting `pipeline.stages: [prepare]` and running
+`python -m deep_pokerlog` from the project root. The preparation stage reads the Kaggle ID, paths, seed and pair counts from
 `config/config.yaml`. It downloads the original files into:
 
 ```text
@@ -143,13 +149,9 @@ moved or deleted automatically.
 
 ## Current Status
 
-**Available:** Configuration, Conda environment, dataset download and pair
-preparation, both CNNs, and exact DeepProbLog inference connected to the suit
+**Available:** Dataset preparation, baseline training and validation with
+checkpoint saving, and exact DeepProbLog inference connected to the suit
 classifier and each split's image tensor source.
-
-Running `python -m deep_pokerlog` prepares the dataset, initializes both models,
-and prints `P(player1)`, `P(draw)` and `P(player2)` for the first test pair. These
-are predictions from an untrained model, not evaluation metrics.
 
 `models/deepproblog.py` wraps the same `SuitClassifier` instance in a softmax
 adapter, registers it as `suit_net` with batching enabled, and loads
@@ -158,12 +160,9 @@ logits. `predict_outcomes(model, dataset, index)` returns a differentiable tenso
 in the shared `OUTCOMES` order; callers control train/eval mode and gradients.
 The adapter moves image batches to the classifier's device.
 
-**Still to build:** Training and evaluation. Integration tests cover all nine
+**Still to build:** DeepProbLog training and final test evaluation. Integration tests cover all nine
 suit combinations, split source resolution, and gradients through exact
 inference into the real CNN.
-
-The current Python modules are starting points with TODO notes. **No models have been trained yet.**
-
 
 ## Experiments
 

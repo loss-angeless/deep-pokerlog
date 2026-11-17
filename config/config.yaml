@@ -28,15 +28,21 @@ model:
   baseline:
     hidden_size: 128
 
+pipeline:
+  stages: [train] # prepare, train, demo
+  models: [baseline]
+
 training:
-  fractions: [0.2, 0.5, 1.0]
-  epochs: 20
+  fractions: [0.2]
+  epochs: 3
   batch_size: 32
   learning_rate: 0.001
   optimizer: "adam"
+  cpu_threads: 4
 
 deepproblog:
   inference: "exact"
 
 outputs:
   dir: "outputs"
+  experiment_name: "prova"

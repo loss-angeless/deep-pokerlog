@@ -83,10 +83,10 @@ class CardImageSource(Mapping[tuple[Constant, ...], torch.Tensor]):
         return self.dataset.image_indices
 
 
-def load_card_image_source(
+def load_card_images(
     subset, raw_dir, rows, image_size=128, transform=None
-) -> CardImageSource:
-    """Build the indexed image dataset and source from a split's pair rows."""
+) -> CardImageDataset:
+    """Build the indexed image dataset from a split's pair rows."""
     if not isinstance(image_size, int) or isinstance(image_size, bool) or image_size <= 0:
         raise ValueError("image_size must be a positive integer")
 
@@ -130,13 +130,12 @@ def load_card_image_source(
         if transform is not None
         else Compose([Resize((image_size, image_size)), ToTensor()])
     )
-    datasets = {
-        subset: CardImageDataset(
-            raw_dir,
-            subset,
-            image_paths,
-            [suit_by_path[path] for path in image_paths],
-            image_transform,
-        )
-    }
-    return CardImageSource(subset, datasets)
+    return CardImageDataset(
+        raw_dir, subset, image_paths, [suit_by_path[path] for path in image_paths], image_transform
+    )
+
+
+def load_card_image_source(subset, raw_dir, rows, image_size=128, transform=None):
+    """Expose a split's image dataset as a DeepProbLog tensor source."""
+    images = load_card_images(subset, raw_dir, rows, image_size, transform)
+    return CardImageSource(subset, {subset: images})

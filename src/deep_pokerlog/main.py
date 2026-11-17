@@ -1,30 +1,24 @@
 import torch
 
 from deep_pokerlog.data.dataset import load_config, prepare_dataset
-from deep_pokerlog.data.pairs import load_pair_datasets
-from deep_pokerlog.game import OUTCOMES
-from deep_pokerlog.models.baseline import BaselineNet
-from deep_pokerlog.models.deepproblog import build_deepproblog_model, predict_outcomes
-from deep_pokerlog.models.suit_classifier import SuitClassifier
 
 
-def main() -> None:
-    # Load configuration
-    config = load_config()
+def resolve_device(config):
+    configured_device = config["model"]["device"]
+    if configured_device == "auto":
+        configured_device = "cuda" if torch.cuda.is_available() else "cpu"
+    return torch.device(configured_device)
 
-    # Start application
-    print(f"Project: {config['project']['name']}")
-    print(f"Team: {config['project']['team']}")
 
-    prepare_dataset(config)
-    print("Dataset ready.")
+def run_demo(config):
+    from deep_pokerlog.data.pairs import load_pair_datasets
+    from deep_pokerlog.game import OUTCOMES
+    from deep_pokerlog.models.baseline import BaselineNet
+    from deep_pokerlog.models.deepproblog import build_deepproblog_model, predict_outcomes
+    from deep_pokerlog.models.suit_classifier import SuitClassifier
 
     torch.manual_seed(config["project"]["seed"])
-    configured_device = config["model"]["device"]
-    device = torch.device(
-        "cuda" if torch.cuda.is_available() else "cpu"
-    ) if configured_device == "auto" else torch.device(configured_device)
-
+    device = resolve_device(config)
     baseline = BaselineNet.from_config(config).to(device)
     suit_classifier = SuitClassifier.from_config(config).to(device)
     print(f"Baseline initialized: {sum(p.numel() for p in baseline.parameters()):,} parameters")
@@ -39,7 +33,31 @@ def main() -> None:
         f"P({outcome})={probability.item():.4f}"
         for outcome, probability in zip(OUTCOMES, probabilities)
     ))
-    print(f"Device: {device}. Models are untrained; training and evaluation are not implemented yet.")
+    print(f"Device: {device}. Demo uses untrained models.")
 
-    # TODO: Train models
-    # TODO: Evaluate results
+
+def main() -> None:
+    config = load_config()
+    pipeline = config.get("pipeline", {})
+    # Configurations from before stage selection keep their original entry point.
+    stages = pipeline.get("stages", ["prepare", "demo"])
+    supported = ("prepare", "train", "demo")
+    if (not isinstance(stages, list) or not stages
+            or any(stage not in supported for stage in stages)
+            or len(set(stages)) != len(stages)):
+        raise ValueError(f"pipeline.stages must list distinct stages from {supported}")
+    if "train" in stages and pipeline.get("models") != ["baseline"]:
+        raise ValueError("Set pipeline.models: [baseline] to run the available trainer")
+
+    print(f"Project: {config['project']['name']}")
+    print(f"Team: {config['project']['team']}")
+    for stage in stages:
+        if stage == "prepare":
+            prepare_dataset(config)
+            print("Dataset ready.")
+        elif stage == "train":
+            from deep_pokerlog.training.train_baseline import train_baseline
+
+            train_baseline(config, resolve_device(config))
+        elif stage == "demo":
+            run_demo(config)

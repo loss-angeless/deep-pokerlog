@@ -1,39 +1,20 @@
 """Read pair CSVs and turn each labelled row into a DeepProbLog query."""
 
-from pathlib import Path
-
-import pandas as pd
 from deepproblog.dataset import Dataset
 from deepproblog.query import Query
 from problog.logic import Constant, Term
 
-from deep_pokerlog.data.dataset import PAIR_COLUMNS, SPLITS, get_paths
+from deep_pokerlog.data.dataset import SPLITS, get_paths, read_pair_rows
 from deep_pokerlog.data.images import load_card_image_source
-from deep_pokerlog.game import OUTCOMES
 
 
 class CardPairDataset(Dataset):
     """Create one ground play_game/3 query for every row in a pair CSV."""
 
     def __init__(self, subset, raw_dir, pairs_dir, image_size=128, transform=None):
-        if subset not in SPLITS:
-            raise ValueError(f"Unknown split {subset!r}; expected one of {SPLITS}")
-
         self.key_subset = subset
-        csv_path = Path(pairs_dir) / f"{subset}_pairs.csv"
-        self.dataset = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
-        if tuple(self.dataset.columns) != PAIR_COLUMNS:
-            raise ValueError(
-                f"Expected columns {PAIR_COLUMNS} in {csv_path}, "
-                f"got {tuple(self.dataset.columns)}"
-            )
-        if self.dataset.empty:
-            raise ValueError(f"Pair CSV is empty: {csv_path}")
-
+        self.dataset = read_pair_rows(pairs_dir, subset)
         rows = self.dataset.to_dict(orient="records")
-        for row in rows:
-            if row["outcome"] not in OUTCOMES:
-                raise ValueError(f"Invalid outcome {row['outcome']!r} in {csv_path}")
 
         self.tensor_source = load_card_image_source(
             subset,
