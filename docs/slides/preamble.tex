@@ -1,0 +1,26 @@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\definecolor{DeepNavy}{HTML}{17324D}
+\definecolor{DeepTeal}{HTML}{008C82}
+\definecolor{DeepGray}{HTML}{56616D}
+\setbeamercolor{structure}{fg=DeepTeal}
+\setbeamercolor{title}{fg=DeepNavy}
+\setbeamercolor{frametitle}{fg=DeepNavy}
+\setbeamercolor{normal text}{fg=DeepNavy,bg=white}
+\setbeamercolor{block title}{fg=DeepNavy,bg=DeepTeal!12}
+\setbeamercolor{block body}{fg=DeepGray,bg=DeepTeal!4}
+\setbeamerfont{title}{series=\bfseries,size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill\usebeamercolor[fg]{structure}\scriptsize
+  Deep PokerLog\hspace{1em}\insertframenumber/\inserttotalframenumber
+  \hspace{1.5em}\vspace{0.8em}}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\newcommand{\pending}[1]{%
+  \begin{block}{To complete}\small #1\end{block}}
