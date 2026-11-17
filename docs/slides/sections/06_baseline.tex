@@ -1,0 +1,10 @@
+\begin{frame}{Approach B: neural baseline}
+  \begin{itemize}
+    \item The same encoder processes both images within the baseline.
+    \item Join the two feature vectors in player order.
+    \item A classifier directly outputs logits for the three outcomes.
+    \item Cross-entropy on logits; no explicit game rules.
+    \item Both systems use the same encoder architecture, with independent weights.
+  \end{itemize}
+  \pending{Add an architecture diagram and a checked parameter count.}
+\end{frame}

@@ -1,0 +1,13 @@
+\begin{frame}{Approach A: CNN and game rules}
+  \begin{center}
+    Images $\longrightarrow$ SuitClassifier $\longrightarrow$ softmax\\[0.8em]
+    $\longrightarrow$ \texttt{suit/2} $\longrightarrow$ rules
+    $\longrightarrow$ \texttt{play\_game/3}
+  \end{center}
+  \begin{itemize}
+    \item The same CNN processes both cards, with shared weights.
+    \item Suit order: Hearts, Clubs, Spades; inference with ExactEngine.
+  \end{itemize}
+  \[\mathcal{L}_{A}=-\log P(y_{\mathrm{true}}\mid I_1,I_2)\]
+  \pending{Improve the diagram and describe the training method actually implemented.}
+\end{frame}
