@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from deep_pokerlog.data.dataset import load_config
+from deep_pokerlog.data.dataset import PROJECT_ROOT, load_config
 from deep_pokerlog.game import SUITS
 from deep_pokerlog.models.baseline import BaselineNet
 from deep_pokerlog.models.encoder import CardEncoder
@@ -12,7 +12,7 @@ from deep_pokerlog.models.suit_classifier import SuitClassifier
 
 @pytest.mark.parametrize("batch_size", [1, 4])
 def test_rgb_output_shape(batch_size):
-    model = SuitClassifier.from_config(load_config())
+    model = SuitClassifier.from_config(load_config(PROJECT_ROOT / "config/example.yaml"))
     logits = model(torch.randn(batch_size, 3, 128, 128))
     assert logits.shape == (batch_size, len(SUITS))
     assert torch.isfinite(logits).all()
@@ -35,7 +35,7 @@ def test_both_cards_backpropagate_through_one_classifier():
 
 
 def test_build_from_nondefault_config():
-    config = load_config()
+    config = load_config(PROJECT_ROOT / "config/example.yaml")
     config["model"]["cnn"].update(conv_channels=[8, 24], kernel_size=5, input_size=64)
     model = SuitClassifier.from_config(config).eval()
     assert model.encoder.out_features == 24

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import torch
 
-from deep_pokerlog.data.dataset import load_config, prepare_dataset
+from deep_pokerlog.data.dataset import PROJECT_ROOT, load_config, prepare_dataset
 
 
 def resolve_device(config):
@@ -81,6 +81,8 @@ def main(config=None) -> None:
 
 def cli() -> None:
     parser = ArgumentParser(description="Run Deep PokerLog using a YAML configuration.")
-    parser.add_argument("--config", type=Path, help="Path to a YAML file (default: config/config.yaml)")
+    parser.add_argument("--config", type=Path, help="Path to a YAML configuration")
     args = parser.parse_args()
+    if args.config is None and not (PROJECT_ROOT / "config/config.yaml").is_file():
+        parser.error("select a YAML file with --config, for example config/train_baseline_full.yaml")
     main(load_config(args.config) if args.config is not None else None)

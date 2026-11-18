@@ -11,9 +11,10 @@ from deep_pokerlog.game import OUTCOMES
 from deep_pokerlog.models.deepproblog import build_deepproblog_model
 from deep_pokerlog.models.suit_classifier import SuitClassifier
 from deep_pokerlog.training.common import fit, validate_training_settings
+from deep_pokerlog.training.epoch_metrics import EpochMetrics
 
 
-def run_epoch(model, dataset, loader, device, optimizer=None, *, progress_label=None):
+def run_epoch(model, dataset, loader, device, optimizer=None, *, progress_label=None, on_batch=None):
     training = optimizer is not None
     if training:
         model.train()
@@ -21,7 +22,7 @@ def run_epoch(model, dataset, loader, device, optimizer=None, *, progress_label=
         model.eval()
 
     outcome_terms = [Term(outcome) for outcome in OUTCOMES]
-    loss_sum, correct, seen = 0.0, 0, 0
+    metrics = EpochMetrics(on_batch)
     with (
         tqdm(loader, desc=progress_label, unit="batch", ascii=True, disable=None) as batches,
         torch.set_grad_enabled(training),
@@ -47,13 +48,11 @@ def run_epoch(model, dataset, loader, device, optimizer=None, *, progress_label=
             ])
             p_correct = probabilities.gather(1, targets.unsqueeze(1))
             loss = -p_correct.clamp_min(1e-9).log().mean()
+            metrics.update(loss, probabilities.argmax(dim=1), targets)
             if training:
                 loss.backward()
                 optimizer.step()
-            loss_sum += loss.item() * targets.size(0)
-            correct += (probabilities.argmax(dim=1) == targets).sum().item()
-            seen += targets.size(0)
-    return loss_sum / seen, correct / seen
+    return metrics
 
 
 def train_deepproblog(config, device):
@@ -77,10 +76,10 @@ def train_deepproblog(config, device):
         model = build_deepproblog_model(config, classifier, {"train": train, "valid": valid})
         optimizer = torch.optim.Adam(classifier.parameters(), lr=training["learning_rate"])
 
-        def run(training, progress_label):
+        def run(training, progress_label, on_batch):
             return run_epoch(
                 model, train if training else valid, train_loader if training else valid_loader,
-                device, optimizer if training else None, progress_label=progress_label,
+                device, optimizer if training else None, progress_label=progress_label, on_batch=on_batch,
             )
 
         return classifier, run

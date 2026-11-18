@@ -7,13 +7,12 @@ data:
   kaggle_id: "gpiosenka/cards-image-datasetclassification"
   raw_dir: "data/raw/cards"
   pairs_dir: "data/processed"
-  splits:
-    train:
-      pairs_per_outcome: 10000
-    valid:
-      pairs_per_outcome: 2000
-    test:
-      pairs_per_outcome: 2000
+  pairs:
+    balanced: true
+    counts:
+      train: 30000
+      valid: 6000
+      test: 6000
 
 model:
   device: auto

@@ -3,7 +3,10 @@
 import csv
 import json
 import math
+import platform
 import random
+from datetime import datetime, timezone
+from importlib.metadata import version
 from time import perf_counter
 
 import torch
@@ -58,16 +61,38 @@ def validate_training_settings(config, device):
         torch.set_num_threads(threads)
 
 
+def measure_epoch(run_epoch, epoch, label, split, batch_log):
+    def on_batch(batch, pair_count, pairs_seen, loss, accuracy):
+        batch_log.writerow((epoch, split, batch, pair_count, pairs_seen, loss, accuracy))
+
+    phase = "Train" if split == "train" else "Validation"
+    started = perf_counter()
+    stats = run_epoch(training=(split == "train"), progress_label=f"{label} {phase}", on_batch=on_batch)
+    return stats, perf_counter() - started
+
+
 def fit(config, device, model_name, train_targets, valid_count, build_run):
     """Train a fresh model per fraction using a model-specific epoch runner."""
     fractions = config["training"]["fractions"]
     epochs = config["training"]["epochs"]
     _, pairs_dir = get_paths(config)
     hashes = {split: file_sha256(pairs_dir / f"{split}_pairs.csv") for split in ("train", "valid")}
+    test_csv = pairs_dir / "test_pairs.csv"
+    if test_csv.is_file():
+        hashes["test"] = file_sha256(test_csv)
     seed = config["project"]["seed"]
     outputs = config["outputs"]
     experiment = outputs["experiment_name"]
     run_root = PROJECT_ROOT / outputs["dir"] / experiment / model_name
+    runtime = {
+        "device": str(device), "platform": platform.platform(), "cpu": platform.processor(),
+        "cpu_threads": torch.get_num_threads(), "python": platform.python_version(),
+        "torch": str(torch.__version__), "torchvision": version("torchvision"),
+    }
+    if device.type == "cuda":
+        runtime.update(gpu=torch.cuda.get_device_name(device), cuda=torch.version.cuda)
+    if model_name == "deepproblog":
+        runtime["deepproblog"] = version("deepproblog")
 
     for fraction in fractions:
         indices = select_training_indices(train_targets, fraction, seed)
@@ -81,42 +106,58 @@ def fit(config, device, model_name, train_targets, valid_count, build_run):
 
         torch.manual_seed(seed)
         model, run_epoch = build_run(indices)
+        (run_dir / "run.json").write_text(json.dumps({
+            "model": model_name, "experiment": experiment, "fraction": fraction, "seed": seed,
+            "train_pairs": len(indices), "valid_pairs": valid_count, "outcomes": list(OUTCOMES),
+            "epochs": epochs, "parameters": sum(p.numel() for p in model.parameters()),
+            "checkpoint_selection": "min_valid_loss", "csv_sha256": hashes,
+            "started_at_utc": datetime.now(timezone.utc).isoformat(), "runtime": runtime, "config": config,
+        }, indent=2) + "\n", encoding="utf-8")
         best_loss = math.inf
         elapsed_training = 0.0
         print(f"{model_name} {fraction:.0%} on {device}: {len(indices)} train pairs, "
               f"{valid_count} validation pairs, {epochs} epochs", flush=True)
-        with (run_dir / "history.csv").open("w", encoding="utf-8", newline="") as file:
-            history = csv.writer(file)
+        with (
+            (run_dir / "history.csv").open("w", encoding="utf-8", newline="", buffering=1) as epochs_file,
+            (run_dir / "batch_history.csv").open("w", encoding="utf-8", newline="", buffering=1) as batches_file,
+            (run_dir / "confusion.csv").open("w", encoding="utf-8", newline="", buffering=1) as confusion_file,
+        ):
+            history = csv.writer(epochs_file)
+            batches = csv.writer(batches_file)
+            confusion = csv.writer(confusion_file)
             history.writerow(("epoch", "train_loss", "train_accuracy", "valid_loss", "valid_accuracy",
-                              "train_seconds", "valid_seconds", "total_train_seconds"))
-            file.flush()
+                              "train_seconds", "valid_seconds", "total_train_seconds", "train_macro_f1",
+                              "valid_macro_f1", "train_pairs", "valid_pairs", "is_new_best"))
+            batches.writerow(("epoch", "split", "batch", "pair_count", "pairs_seen", "loss", "accuracy"))
+            confusion.writerow(("epoch", "split", "actual", "predicted", "count"))
             for epoch in range(1, epochs + 1):
                 label = f"Epoch {epoch}/{epochs}"
-                started = perf_counter()
-                train_loss, train_accuracy = run_epoch(training=True, progress_label=f"{label} Train")
-                train_seconds = perf_counter() - started
+                train, train_seconds = measure_epoch(run_epoch, epoch, label, "train", batches)
+                valid, valid_seconds = measure_epoch(run_epoch, epoch, label, "valid", batches)
                 elapsed_training += train_seconds
-                started = perf_counter()
-                valid_loss, valid_accuracy = run_epoch(training=False, progress_label=f"{label} Validation")
-                valid_seconds = perf_counter() - started
-                if not math.isfinite(train_loss) or not math.isfinite(valid_loss):
-                    raise RuntimeError(f"Non-finite loss in {model_name} epoch {epoch}")
-                if valid_loss < best_loss:
-                    best_loss = valid_loss
+                is_new_best = valid.loss < best_loss
+                if is_new_best:
+                    best_loss = valid.loss
                     checkpoint = run_dir / "best.pt"
                     temporary = checkpoint.with_suffix(".tmp")
                     torch.save({
                         "model": model_name, "model_state_dict": model.state_dict(),
                         "config": config, "outcomes": list(OUTCOMES), "epoch": epoch,
-                        "fraction": fraction, "seed": seed, "valid_loss": valid_loss,
+                        "fraction": fraction, "seed": seed, "valid_loss": valid.loss,
                         "csv_sha256": hashes,
                     }, temporary)
                     temporary.replace(checkpoint)
-                history.writerow((epoch, train_loss, train_accuracy, valid_loss, valid_accuracy,
-                                  train_seconds, valid_seconds, elapsed_training))
-                file.flush()
-                print(f"{label}: train loss {train_loss:.4f}, "
-                      f"train accuracy {train_accuracy:.2%}, validation loss {valid_loss:.4f}, "
-                      f"validation accuracy {valid_accuracy:.2%} "
+                for split, stats in (("train", train), ("valid", valid)):
+                    confusion.writerows(
+                        (epoch, split, true_label, predicted_label, stats.confusion[i, j].item())
+                        for i, true_label in enumerate(OUTCOMES)
+                        for j, predicted_label in enumerate(OUTCOMES)
+                    )
+                history.writerow((epoch, train.loss, train.accuracy, valid.loss, valid.accuracy,
+                                  train_seconds, valid_seconds, elapsed_training, train.macro_f1,
+                                  valid.macro_f1, train.pairs_seen, valid.pairs_seen, is_new_best))
+                print(f"{label}: train loss {train.loss:.4f}, "
+                      f"train accuracy {train.accuracy:.2%}, validation loss {valid.loss:.4f}, "
+                      f"validation accuracy {valid.accuracy:.2%}, macro-F1 {valid.macro_f1:.4f} "
                       f"({train_seconds:.1f}s train, {valid_seconds:.1f}s validation)", flush=True)
         print(f"Best checkpoint: {run_dir / 'best.pt'}", flush=True)

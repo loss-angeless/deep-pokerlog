@@ -9,12 +9,13 @@ from deep_pokerlog.data.baseline import BaselinePairDataset
 from deep_pokerlog.data.dataset import get_paths
 from deep_pokerlog.models.baseline import BaselineNet
 from deep_pokerlog.training.common import fit, validate_training_settings
+from deep_pokerlog.training.epoch_metrics import EpochMetrics
 
 
-def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_label=None):
+def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_label=None, on_batch=None):
     training = optimizer is not None
     model.train(training)
-    loss_sum, correct, seen = 0.0, 0, 0
+    metrics = EpochMetrics(on_batch)
     with (
         tqdm(loader, desc=progress_label, unit="batch", ascii=True, disable=None) as batches,
         torch.set_grad_enabled(training),
@@ -25,13 +26,11 @@ def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_labe
                 optimizer.zero_grad(set_to_none=True)
             logits = model(x, y)
             loss = criterion(logits, targets)
+            metrics.update(loss, logits.argmax(dim=1), targets)
             if training:
                 loss.backward()
                 optimizer.step()
-            loss_sum += loss.item() * targets.size(0)
-            correct += (logits.argmax(dim=1) == targets).sum().item()
-            seen += targets.size(0)
-    return loss_sum / seen, correct / seen
+    return metrics
 
 
 def train_baseline(config, device):
@@ -54,10 +53,10 @@ def train_baseline(config, device):
         optimizer = torch.optim.Adam(model.parameters(), lr=training["learning_rate"])
         criterion = nn.CrossEntropyLoss()
 
-        def run(training, progress_label):
+        def run(training, progress_label, on_batch):
             return run_epoch(
                 model, train_loader if training else valid_loader, criterion, device,
-                optimizer if training else None, progress_label=progress_label,
+                optimizer if training else None, progress_label=progress_label, on_batch=on_batch,
             )
 
         return model, run
