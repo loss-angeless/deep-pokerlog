@@ -32,6 +32,30 @@ python -m pip install -e . --no-deps
 python -m pytest -q
 ```
 
+### NVIDIA GPU (Windows or Linux)
+
+Use the same Conda environment and install the project's CUDA dependencies:
+
+```bash
+conda activate deep-pokerlog
+python -m pip install -r requirements-cuda.txt
+python -m pip install -e . --no-deps
+```
+
+`requirements-cuda.txt` selects the official CUDA 12.8 builds of PyTorch and
+TorchVision. Use an NVIDIA driver compatible with CUDA 12.8. Check that PyTorch
+can create a tensor on the GPU before starting a long run:
+
+```bash
+python -c "import torch; assert torch.cuda.is_available(), 'CUDA is unavailable'; print(torch.cuda.get_device_name(0), torch.ones(1, device='cuda').device)"
+```
+
+Use the same training YAML files on either device. Their `model.device: auto`
+selects CUDA when PyTorch detects it. Set `model.device: cuda` in your run
+configuration if the run must use the GPU. Use a new `outputs.experiment_name`
+when repeating an existing experiment on a different device. The actual
+device and package versions are recorded in `run.json`.
+
 
 ## Run project
 
