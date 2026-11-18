@@ -42,22 +42,43 @@ python -m deep_pokerlog
 Set `pipeline.stages` in `config/config.yaml` to choose what the command runs:
 
 - `[prepare]` downloads or reuses the dataset and prepares the pair CSVs.
-- `[train]` uses the prepared train and validation CSVs. Set `pipeline.models`
-  to `[baseline]` and choose fractions, epochs and batch size under `training`.
-- `[prepare, train]` prepares the dataset and then trains the baseline.
+- `[train]` uses the prepared train and validation CSVs. Select `[baseline]`,
+  `[deepproblog]` or `[baseline, deepproblog]` under `pipeline.models`.
+  Choose fractions, epochs and batch size under `training`.
+- `[prepare, train]` prepares the dataset and then trains the selected models.
 - `[demo]` runs one DeepProbLog prediction with untrained weights using the
   prepared CSVs.
 
 The device is configured under `model.device`. `auto` uses CUDA when available
 and CPU otherwise. `training.cpu_threads` controls CPU threads when set.
 Each training fraction starts with fresh weights and uses a reproducible sample
-that preserves the outcome proportions. Training evaluates the full validation
-split after each epoch and saves the checkpoint with the lowest validation loss.
+that preserves the outcome proportions. Both trainers select the same rows for
+the same CSV, fraction and seed. Training evaluates the full validation split
+after each epoch and saves the checkpoint with the lowest validation loss.
 
-Look under `outputs/<experiment_name>/baseline/fraction_<fraction>/seed_<seed>/`
+DeepProbLog runs an exact query for each pair and uses the negative log of the
+correct outcome's probability as its loss. Gradients flow through the query to
+the suit CNN. The saved weights belong to `SuitClassifier`. Rebuild the logic
+model and register the image source after loading those weights for inference.
+
+Look under `outputs/<experiment_name>/<model>/fraction_<fraction>/seed_<seed>/`
 for `best.pt` (weights, configuration and metadata), `history.csv` (loss,
 accuracy and timing per epoch), and `split.json` (selected row indices and CSV
 hashes). Set a new `outputs.experiment_name` for each rerun to keep earlier runs.
+
+### Full training runs
+
+Prepare the pair CSVs once, then run each model from the repository root:
+
+```bash
+python -m deep_pokerlog --config config/train_baseline_full.yaml
+python -m deep_pokerlog --config config/train_deepproblog_full.yaml
+```
+
+Each configuration trains for 20 epochs at each fraction (20%, 50%, 100%).
+Both use the same pair CSVs and seed. Results go into separate model folders
+under `outputs/comparison_v1/`. Run them one at a time if you want to compare
+training times on the same machine. The default command uses `config/config.yaml`.
 
 ## Models
 
@@ -149,9 +170,8 @@ moved or deleted automatically.
 
 ## Current Status
 
-**Available:** Dataset preparation, baseline training and validation with
-checkpoint saving, and exact DeepProbLog inference connected to the suit
-classifier and each split's image tensor source.
+**Available:** Dataset preparation, training and validation for both models,
+checkpoint saving, and exact DeepProbLog inference.
 
 `models/deepproblog.py` wraps the same `SuitClassifier` instance in a softmax
 adapter, registers it as `suit_net` with batching enabled, and loads
@@ -160,7 +180,7 @@ logits. `predict_outcomes(model, dataset, index)` returns a differentiable tenso
 in the shared `OUTCOMES` order; callers control train/eval mode and gradients.
 The adapter moves image batches to the classifier's device.
 
-**Still to build:** DeepProbLog training and final test evaluation. Integration tests cover all nine
+**Still to build:** Final test evaluation. Integration tests cover all nine
 suit combinations, split source resolution, and gradients through exact
 inference into the real CNN.
 

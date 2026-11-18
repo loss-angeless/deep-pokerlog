@@ -1,3 +1,6 @@
+from argparse import ArgumentParser
+from pathlib import Path
+
 import torch
 
 from deep_pokerlog.data.dataset import load_config, prepare_dataset
@@ -36,8 +39,9 @@ def run_demo(config):
     print(f"Device: {device}. Demo uses untrained models.")
 
 
-def main() -> None:
-    config = load_config()
+def main(config=None) -> None:
+    if config is None:
+        config = load_config()
     pipeline = config.get("pipeline", {})
     # Configurations from before stage selection keep their original entry point.
     stages = pipeline.get("stages", ["prepare", "demo"])
@@ -46,8 +50,13 @@ def main() -> None:
             or any(stage not in supported for stage in stages)
             or len(set(stages)) != len(stages)):
         raise ValueError(f"pipeline.stages must list distinct stages from {supported}")
-    if "train" in stages and pipeline.get("models") != ["baseline"]:
-        raise ValueError("Set pipeline.models: [baseline] to run the available trainer")
+    models = pipeline.get("models")
+    if "train" in stages and (
+        not isinstance(models, list) or not models
+        or any(model not in ("baseline", "deepproblog") for model in models)
+        or len(set(models)) != len(models)
+    ):
+        raise ValueError("pipeline.models must list baseline, deepproblog, or both")
 
     print(f"Project: {config['project']['name']}")
     print(f"Team: {config['project']['team']}")
@@ -56,8 +65,22 @@ def main() -> None:
             prepare_dataset(config)
             print("Dataset ready.")
         elif stage == "train":
-            from deep_pokerlog.training.train_baseline import train_baseline
+            device = resolve_device(config)
+            for model in models:
+                if model == "baseline":
+                    from deep_pokerlog.training.train_baseline import train_baseline
 
-            train_baseline(config, resolve_device(config))
+                    train_baseline(config, device)
+                else:
+                    from deep_pokerlog.training.train_deepproblog import train_deepproblog
+
+                    train_deepproblog(config, device)
         elif stage == "demo":
             run_demo(config)
+
+
+def cli() -> None:
+    parser = ArgumentParser(description="Run Deep PokerLog using a YAML configuration.")
+    parser.add_argument("--config", type=Path, help="Path to a YAML file (default: config/config.yaml)")
+    args = parser.parse_args()
+    main(load_config(args.config) if args.config is not None else None)

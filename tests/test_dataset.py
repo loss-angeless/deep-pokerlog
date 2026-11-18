@@ -208,16 +208,17 @@ def test_main_prepares_once_then_exits_without_regenerating(config, downloader, 
     assert mtimes == {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
 
 
-def test_main_trains_baseline_from_existing_csvs(config, downloader, monkeypatch, tmp_path):
+def test_main_trains_both_models_on_the_same_pairs(config, downloader, monkeypatch, tmp_path):
     import json
 
     import torch
 
     from deep_pokerlog import main as app
     from deep_pokerlog.models.baseline import BaselineNet
+    from deep_pokerlog.models.suit_classifier import SuitClassifier
 
     config["project"].update(name="Test project", team="Test team")
-    config["pipeline"] = {"stages": ["train"], "models": ["baseline"]}
+    config["pipeline"] = {"stages": ["train"], "models": ["baseline", "deepproblog"]}
     config["training"] = {"fractions": [0.5], "epochs": 1, "batch_size": 4,
                           "learning_rate": 0.001, "optimizer": "adam"}
     config["outputs"] = {"dir": str(tmp_path / "outputs"), "experiment_name": "test"}
@@ -228,19 +229,28 @@ def test_main_trains_baseline_from_existing_csvs(config, downloader, monkeypatch
     monkeypatch.setattr(app, "prepare_dataset", lambda _: pytest.fail("Unexpected preparation"))
     app.main()
 
-    run = tmp_path / "outputs/test/baseline/fraction_0.5/seed_69"
-    history = pd.read_csv(run / "history.csv")
-    checkpoint = torch.load(run / "best.pt", map_location="cpu", weights_only=True)
-    assert checkpoint["epoch"] == 1
-    assert checkpoint["valid_loss"] == pytest.approx(history.loc[0, "valid_loss"])
-    indices = json.loads((run / "split.json").read_text())["train_indices"]
+    splits = []
+    for name, model_class, weight in (
+        ("baseline", BaselineNet, "head.3.weight"),
+        ("deepproblog", SuitClassifier, "head.weight"),
+    ):
+        run = tmp_path / "outputs/test" / name / "fraction_0.5/seed_69"
+        history = pd.read_csv(run / "history.csv")
+        checkpoint = torch.load(run / "best.pt", map_location="cpu", weights_only=True)
+        assert checkpoint["model"] == name and checkpoint["epoch"] == 1
+        assert checkpoint["valid_loss"] == pytest.approx(history.loc[0, "valid_loss"])
+        assert history.loc[0, "valid_loss"] > 0
+        splits.append(json.loads((run / "split.json").read_text(encoding="utf-8")))
+        torch.manual_seed(config["project"]["seed"])
+        model = model_class.from_config(checkpoint["config"])
+        assert not torch.equal(model.state_dict()[weight], checkpoint["model_state_dict"][weight])
+        model.load_state_dict(checkpoint["model_state_dict"])
+
+    assert splits[0] == splits[1]
+    indices = splits[0]["train_indices"]
     assert len(indices) == len(set(indices)) == 6
     rows = dataset.read_pair_rows(pairs_dir, "train")
     assert rows.iloc[indices]["outcome"].value_counts().to_dict() == dict.fromkeys(OUTCOMES, 2)
-    torch.manual_seed(config["project"]["seed"])
-    model = BaselineNet.from_config(checkpoint["config"])
-    assert not torch.equal(model.head[-1].weight, checkpoint["model_state_dict"]["head.3.weight"])
-    model.load_state_dict(checkpoint["model_state_dict"])
 
 
 @pytest.mark.parametrize("change", ["missing_csv", "modified_csv", "seed", "pair_count"])
@@ -287,7 +297,12 @@ def test_package_entry_point_from_another_directory(config, source, tmp_path):
     assert "Suit classifier initialized" in first.stdout
     assert "DeepProbLog connected: P(player1)=" in first.stdout
     stub.write_text("raise RuntimeError('Download must not be called again')\n", encoding="utf-8")
-    second = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
+    config["project"]["name"] = "Alternate CLI project"
+    config["pipeline"] = {"stages": ["prepare"]}
+    (tmp_path / "alternate.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
+    second = subprocess.run([sys.executable, "-m", "deep_pokerlog", "--config", "alternate.yaml"], cwd=tmp_path,
                             env=env, capture_output=True, text=True, timeout=30)
     assert second.returncode == 0, second.stderr
+    assert "Project: Alternate CLI project" in second.stdout
     assert "Dataset already complete" in second.stdout
+    assert "DeepProbLog connected" not in second.stdout

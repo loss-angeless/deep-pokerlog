@@ -19,8 +19,8 @@ PAIRS_MANIFEST = ".pairs_manifest.json"
 PAIR_COLUMNS = ("image_x", "image_y", "suit_x", "suit_y", "outcome")
 
 
-def load_config():
-    with (PROJECT_ROOT / "config/config.yaml").open(encoding="utf-8") as file:
+def load_config(path=PROJECT_ROOT / "config/config.yaml"):
+    with Path(path).open(encoding="utf-8") as file:
         return yaml.safe_load(file)
 
 

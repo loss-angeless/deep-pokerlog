@@ -30,7 +30,7 @@ model:
 
 pipeline:
   stages: [train] # prepare, train, demo
-  models: [baseline]
+  models: [deepproblog] # baseline, deepproblog, or both
 
 training:
   fractions: [0.2]
@@ -45,4 +45,4 @@ deepproblog:
 
 outputs:
   dir: "outputs"
-  experiment_name: "prova"
+  experiment_name: "prova2"
