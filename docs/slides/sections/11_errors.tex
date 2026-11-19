@@ -1,0 +1,26 @@
+\begin{frame}{Error analysis}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{DeepProbLog}
+        \centering
+        Test confusion matrix\\
+        \small Awaiting held-out predictions
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Neural baseline}
+        \centering
+        Test confusion matrix\\
+        \small Awaiting held-out predictions
+      \end{block}
+  \end{columns}
+
+  \begin{itemize}
+    \item Use identical outcome axes and normalization for both matrices.
+    \item Inspect representative wrong card pairs after test evaluation.
+    \item A correct game outcome does not by itself prove that the model
+    recognized each suit correctly.
+  \end{itemize}
+
+  \centering
+  \scriptsize No held-out test error analysis is available yet.
+\end{frame}

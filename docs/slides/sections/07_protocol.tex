@@ -1,0 +1,36 @@
+\begin{frame}{Experimental setup}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \centering
+      \begin{tabular}{lrrr}
+        \toprule
+        Training fraction & 20\% & 50\% & 100\%\\
+        \midrule
+        Train pairs & 6,000 & 15,000 & 30,000\\
+        Validation pairs & 6,000 & 6,000 & 6,000\\
+        Test pairs & 6,000 & 6,000 & 6,000\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.7em}
+      \small Both models use the same CSV splits and selected training rows.
+      The training subsets preserve outcome proportions.
+    \column{0.44\textwidth}
+      \begin{block}{Run settings}
+        \small
+        Seed: 69 \\
+        Epochs: 20 per fraction \\
+        Batch size: 32 pairs \\
+        Optimizer: Adam, learning rate $10^{-3}$ \\
+        Fresh initialization for each fraction \\
+        Checkpoint: lowest validation loss
+      \end{block}
+      \scriptsize Device is configured as \texttt{auto}; the actual device and
+      hardware are recorded in each run's \texttt{run.json}.
+  \end{columns}
+
+  \vspace{0.4em}
+  \centering
+  \scriptsize Accuracy is pair-level; macro-F1 averages F1 across the three
+  outcomes. The held-out test set is reserved for final evaluation.
+\end{frame}

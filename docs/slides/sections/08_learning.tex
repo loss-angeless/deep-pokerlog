@@ -1,0 +1,30 @@
+\begin{frame}{Learning and validation}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Approach A: DeepProbLog}
+        \centering
+        \vspace{1.6em}
+        \small Training and validation loss curves\\
+        \texttt{history.csv}\\
+        \vspace{1.6em}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Approach B: baseline}
+        \centering
+        \vspace{1.6em}
+        \small Training and validation loss curves\\
+        \texttt{history.csv}\\
+        \vspace{1.6em}
+      \end{block}
+  \end{columns}
+
+  \begin{block}{Results pending}
+    No training runs are currently available. Add the same training fraction
+    and seed to both panels, mark each best-validation checkpoint, then describe
+    convergence and any train--validation gap.
+  \end{block}
+
+  \scriptsize Both losses are averaged per pair over each epoch: cross-entropy
+  for the baseline and negative log-probability of the correct query for
+  DeepProbLog. Do not compare loss magnitudes alone across objectives.
+\end{frame}

@@ -1,0 +1,31 @@
+\begin{frame}{Approach B: neural baseline}
+  \begin{center}
+    \scriptsize
+    \fbox{\parbox{0.12\textwidth}{\centering Ordered card\\images $I_1,I_2$}}
+    $\longrightarrow$
+    \fbox{\parbox{0.16\textwidth}{\centering Shared CardEncoder\\applied to each image}}
+    $\longrightarrow$
+    \fbox{\parbox{0.16\textwidth}{\centering Concatenate\\$[\mathbf{h}_1;\mathbf{h}_2]$}}
+    $\longrightarrow$
+    \fbox{\parbox{0.14\textwidth}{\centering MLP\\128 hidden units}}
+    $\longrightarrow$
+    \fbox{\parbox{0.12\textwidth}{\centering Three outcome\\logits}}
+  \end{center}
+
+  \vspace{0.6em}
+  \begin{itemize}
+    \item The ordered feature concatenation lets the classifier distinguish the
+    first player from the second.
+    \item Cross-entropy trains directly on outcome labels; the baseline does not
+    receive suit labels or explicit game rules.
+    \item Same encoder architecture as Approach A, but independently initialized
+    and trained weights.
+  \end{itemize}
+
+  \begin{block}{Checked model size (configured architecture)}
+    \centering
+    Baseline: \textbf{126,979} trainable parameters
+    \qquad
+    SuitClassifier: \textbf{94,083}
+  \end{block}
+\end{frame}

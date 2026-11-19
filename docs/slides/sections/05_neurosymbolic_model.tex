@@ -1,0 +1,32 @@
+\begin{frame}{Approach A: CNN and game rules}
+  \begin{center}
+    \scriptsize
+    \fbox{\parbox{0.11\textwidth}{\centering Two card\\images}}
+    $\longrightarrow$
+    \fbox{\parbox{0.15\textwidth}{\centering Shared\\SuitClassifier\\+ softmax}}
+    $\longrightarrow$
+    \fbox{\parbox{0.13\textwidth}{\centering \texttt{suit/2}\\suit distributions}}
+    $\longrightarrow$
+    \fbox{\parbox{0.16\textwidth}{\centering \texttt{CardGame.pl}\\\texttt{play\_game/3}}}
+    $\longrightarrow$
+    \fbox{\parbox{0.12\textwidth}{\centering ExactEngine\\outcome probabilities}}
+  \end{center}
+
+  \vspace{0.5em}
+  \begin{itemize}
+    \item One \texttt{SuitClassifier} is applied to both images; output order is
+    Hearts, Clubs, Spades.
+    \item The correct outcome from each pair CSV supervises the query. Suit labels
+    are not used as the neural training target.
+    \item Exact inference computes $P(y_{\mathrm{true}}\mid I_1,I_2)$, and
+    gradients update the suit CNN through the query.
+  \end{itemize}
+
+  \[
+    \mathcal{L}_{A}
+    =-\frac{1}{B}\sum_{b=1}^{B}
+      \log P(y_b\mid I_{1,b},I_{2,b})
+  \]
+  \centering
+  \scriptsize Training uses the mean negative log-probability of the labelled outcome.
+\end{frame}

@@ -1,0 +1,41 @@
+\begin{frame}{The game and the task}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \begin{block}{Cyclic suit rule}
+        \centering
+        \textcolor{red}{\Large$\heartsuit$} Hearts
+        $\succ$ Clubs $\clubsuit$
+
+        \vspace{0.5em}
+        Clubs $\succ$ Spades $\spadesuit$
+
+        \vspace{0.5em}
+        Spades $\succ$ \textcolor{red}{Hearts}
+
+        \vspace{0.8em}
+        Same suit $\Rightarrow$ draw
+      \end{block}
+      \small Card rank does not affect the outcome.
+    \column{0.45\textwidth}
+      \begin{block}{Example}
+        \centering
+        \fbox{\begin{minipage}[c][1.7cm][c]{0.32\linewidth}
+          \centering Player 1\\[0.2em]
+          \textcolor{red}{\Large$\heartsuit$}
+        \end{minipage}}
+        \hspace{0.4em}
+        \fbox{\begin{minipage}[c][1.7cm][c]{0.32\linewidth}
+          \centering Player 2\\[0.2em]
+          \Large$\clubsuit$
+        \end{minipage}}
+
+        \vspace{0.6em}
+        \textbf{Player 1 wins}
+      \end{block}
+  \end{columns}
+
+  \vspace{0.6em}
+  \centering
+  \small Input: two card images \qquad
+  Output: \texttt{player1}, \texttt{draw}, or \texttt{player2}
+\end{frame}

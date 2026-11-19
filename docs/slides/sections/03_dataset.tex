@@ -1,0 +1,42 @@
+\begin{frame}{Dataset and card pairs}
+  \small
+  Source: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
+  {Cards Image Dataset -- Classification (Kaggle)}.
+  We retain the official train/validation/test image splits and use only
+  Hearts, Clubs and Spades; Diamonds and Jokers are excluded.
+
+  \vspace{0.6em}
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    Split & Source images & Usable cards & Pair rows\\
+    \midrule
+    Train & 7,624 & 5,682 & 30,000\\
+    Validation & 265 & 195 & 6,000\\
+    Test & 265 & 195 & 6,000\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.7em}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Preparation}
+        \scriptsize
+        \texttt{dataset.py} samples ordered image pairs within each split
+        and writes CSV rows with image paths, suit labels and rule-derived
+        outcomes. Each split is balanced across the three outcomes.
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{From CSV to model input}
+        \scriptsize
+        \texttt{images.py} loads RGB cards and resizes them to
+        $128\times128$. \texttt{pairs.py} turns each row into a labelled
+        \texttt{play\_game/3} query.
+      \end{block}
+  \end{columns}
+
+  \vspace{0.3em}
+  \centering
+  \scriptsize Example training row: Six of Clubs vs Eight of Spades
+  $\longrightarrow$ \texttt{player1}.
+\end{frame}

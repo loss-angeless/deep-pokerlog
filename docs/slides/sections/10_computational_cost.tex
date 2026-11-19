@@ -1,0 +1,26 @@
+\begin{frame}{Computational cost}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Training time}
+        \centering
+        Compare total training seconds at each data fraction.\\[0.5em]
+        \small Values: pending training runs
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Inference cost}
+        \centering
+        Measure seconds per pair or pairs per second.\\[0.5em]
+        \small Values: pending evaluation
+      \end{block}
+  \end{columns}
+
+  \begin{itemize}
+    \item Record the actual device, batch size and timing scope.
+    \item Keep model loading separate from prediction time.
+    \item Exact logical inference is part of DeepProbLog prediction time.
+  \end{itemize}
+
+  \centering
+  \scriptsize Training logs record epoch training and validation time;
+  comparable held-out inference timings have not been generated yet.
+\end{frame}
