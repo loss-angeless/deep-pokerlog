@@ -1,31 +1,40 @@
 \begin{frame}{Approach B: neural baseline}
   \begin{center}
     \scriptsize
-    \fbox{\parbox{0.12\textwidth}{\centering Ordered card\\images $I_1,I_2$}}
+    \fbox{\parbox{0.11\textwidth}{\centering Ordered RGB\\images ($128{\times}128$)}}
     $\longrightarrow$
-    \fbox{\parbox{0.16\textwidth}{\centering Shared CardEncoder\\applied to each image}}
+    \fbox{\parbox{0.15\textwidth}{\centering Shared CardEncoder\\applied to each image}}
     $\longrightarrow$
-    \fbox{\parbox{0.16\textwidth}{\centering Concatenate\\$[\mathbf{h}_1;\mathbf{h}_2]$}}
+    \fbox{\parbox{0.13\textwidth}{\centering Ordered feature pair\\$[\mathbf{h}_1;\mathbf{h}_2]$}}
     $\longrightarrow$
-    \fbox{\parbox{0.14\textwidth}{\centering MLP\\128 hidden units}}
+    \fbox{\parbox{0.15\textwidth}{\centering Linear $256\to128$\\ReLU + dropout $0.25$}}
     $\longrightarrow$
-    \fbox{\parbox{0.12\textwidth}{\centering Three outcome\\logits}}
+    \fbox{\parbox{0.11\textwidth}{\centering Linear $128\to3$\\outcome logits}}
   \end{center}
 
-  \vspace{0.6em}
   \begin{itemize}
-    \item The ordered feature concatenation lets the classifier distinguish the
-    first player from the second.
-    \item Cross-entropy trains directly on outcome labels; the baseline does not
-    receive suit labels or explicit game rules.
-    \item Same encoder architecture as Approach A, but independently initialized
-    and trained weights.
+    \item The shared encoder is the same architecture as Approach A:
+    three Conv--BatchNorm--ReLU--MaxPool blocks with channels
+    $32,64,128$, then adaptive average pooling to a 128-feature vector.
+    Its weights are independently initialized and trained.
+    \item Concatenating in player order preserves which image belongs to
+    each player. The baseline predicts the outcome directly; it has no
+    suit-prediction head and does not apply the game rules.
+    \item The network returns logits in the order
+    \texttt{[player1, draw, player2]}; training uses cross-entropy on
+    these logits.
   \end{itemize}
 
-  \begin{block}{Checked model size (configured architecture)}
+  \begin{block}{Checked trainable parameter counts}
     \centering
-    Baseline: \textbf{126,979} trainable parameters
+    Baseline: \textbf{126,979}
     \qquad
     SuitClassifier: \textbf{94,083}
+    \qquad
+    (configured architecture)
   \end{block}
+
+  \centering
+  \tiny Implemented: baseline architecture and trainer.
+  Trained checkpoints and experiment results are not yet available.
 \end{frame}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.19)  19 NOV 2026 12:21
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.19)  19 NOV 2026 12:39
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1123,25 +1123,26 @@ LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <5> not available
 {C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/
 Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}])
 (sections/05_neurosymbolic_model.tex
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 32
-.
+Overfull \vbox (3.39429pt too high) detected at line 52
+ []
 
-(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmr.fd
-File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [5
+[5
 
 {C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}
-])
-(sections/06_baseline.tex
+]) (sections/06_baseline.tex
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <8> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 31.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 40.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <6> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 31.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 40.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <5> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 31.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 40.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <10.95> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 31.
- [6
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 40.
+
+Overfull \vbox (10.55809pt too high) detected at line 40
+ []
+
+[6
 
 ]) (sections/07_protocol.tex
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <10> not available
@@ -1150,18 +1151,17 @@ LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <7> not available
 (Font)              Font shape `T1/lmss/bx/n' tried instead on input line 36.
  [7
 
-])
-(sections/08_learning.tex [8
-
-]) (sections/09_performance.tex [9
+]) (sections/08_learning.tex [8
 
 ])
-(sections/10_computational_cost.tex [10
+(sections/09_performance.tex [9
 
-]) (sections/11_errors.tex [11
+]) (sections/10_computational_cost.tex [10
 
 ])
-(sections/12_conclusions.tex [12
+(sections/11_errors.tex [11
+
+]) (sections/12_conclusions.tex [12
 
 ])
 \tf@nav=\write6
@@ -1182,33 +1182,32 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23309 strings out of 467871
- 451050 string characters out of 5418375
- 835289 words of memory out of 5000000
- 51612 multiletter control sequences out of 15000+600000
- 744306 words of font info for 113 fonts, out of 8000000 for 9000
+ 23274 strings out of 467871
+ 450307 string characters out of 5418375
+ 837289 words of memory out of 5000000
+ 51585 multiletter control sequences out of 15000+600000
+ 727015 words of font info for 109 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  128i,12n,123p,397b,765s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pf
 b><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pf
 b><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb
-><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss12.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss8.pfb><C
-:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmssbx10.pfb>
-<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso10.pfb
-><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso8.pfb
-><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb
-><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb>
-<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt8.pfb><C
-:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols
-/msam10.pfb>
-Output written on main.pdf (12 pages, 281666 bytes).
+><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss10.pfb
+><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss12.pfb
+><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss8.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmssbx10.pf
+b><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso10.p
+fb><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso8.p
+fb><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.p
+fb><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pf
+b><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb
+><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb
+><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt8.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbo
+ls/msam10.pfb>
+Output written on main.pdf (12 pages, 261390 bytes).
 PDF statistics:
- 177 PDF objects out of 1000 (max. 8388607)
+ 172 PDF objects out of 1000 (max. 8388607)
  25 named destinations out of 1000 (max. 500000)
  43 words of extra memory for PDF output out of 10000 (max. 10000000)
 

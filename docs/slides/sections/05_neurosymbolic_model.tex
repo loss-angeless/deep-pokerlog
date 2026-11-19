@@ -1,32 +1,52 @@
 \begin{frame}{Approach A: CNN and game rules}
-  \begin{center}
-    \scriptsize
-    \fbox{\parbox{0.11\textwidth}{\centering Two card\\images}}
-    $\longrightarrow$
-    \fbox{\parbox{0.15\textwidth}{\centering Shared\\SuitClassifier\\+ softmax}}
-    $\longrightarrow$
-    \fbox{\parbox{0.13\textwidth}{\centering \texttt{suit/2}\\suit distributions}}
-    $\longrightarrow$
-    \fbox{\parbox{0.16\textwidth}{\centering \texttt{CardGame.pl}\\\texttt{play\_game/3}}}
-    $\longrightarrow$
-    \fbox{\parbox{0.12\textwidth}{\centering ExactEngine\\outcome probabilities}}
-  \end{center}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Per-card suit network}
+        \centering
+        \scriptsize
+        RGB image ($128\times128$)\\
+        $\downarrow$\\
+        CardEncoder: 3 convolution blocks\\
+        $3{\times}3$ conv: $32\to64\to128$ channels\\
+        BatchNorm + ReLU + $2{\times}2$ max-pool\\
+        $\downarrow$\\
+        Adaptive average pool + flatten\\
+        $\downarrow$\\
+        Linear layer: $128\to3$ suit logits
+      \end{block}
+      \scriptsize The same SuitClassifier instance processes both cards;
+      the output order is Hearts, Clubs, Spades.
+    \column{0.48\textwidth}
+      \begin{block}{Probabilistic reasoning}
+        \scriptsize
+        \centering
+        Suit logits $\to$ softmax $\to$ \texttt{suit/2}\\
+        $\downarrow$\\
+        \texttt{beats/2} + \texttt{outcome/3}\\
+        $\downarrow$\\
+        \texttt{play\_game/3} $\to$ \texttt{ExactEngine}\\
+        $\downarrow$\\
+        $\big(P(\texttt{player1}),P(\texttt{draw}),P(\texttt{player2})\big)$
 
-  \vspace{0.5em}
-  \begin{itemize}
-    \item One \texttt{SuitClassifier} is applied to both images; output order is
-    Hearts, Clubs, Spades.
-    \item The correct outcome from each pair CSV supervises the query. Suit labels
-    are not used as the neural training target.
-    \item Exact inference computes $P(y_{\mathrm{true}}\mid I_1,I_2)$, and
-    gradients update the suit CNN through the query.
-  \end{itemize}
+        \vspace{0.3em}
+        Softmax is applied in the \texttt{SuitProbabilities} wrapper.
+        The rules are defined in \texttt{CardGame.pl}.
+      \end{block}
+      \scriptsize Only the labelled game outcome supervises training;
+      suit labels are not direct training targets.
+  \end{columns}
 
+  \vspace{0.3em}
   \[
     \mathcal{L}_{A}
     =-\frac{1}{B}\sum_{b=1}^{B}
       \log P(y_b\mid I_{1,b},I_{2,b})
   \]
   \centering
-  \scriptsize Training uses the mean negative log-probability of the labelled outcome.
+  \scriptsize The implemented trainer minimizes mean negative log-probability
+  of the correct outcome; gradients update the suit CNN through inference.
+
+  \vspace{0.2em}
+  \tiny Implemented: classifier, exact logic model and trainer.
+  Trained checkpoints and experiment results are not yet available.
 \end{frame}
