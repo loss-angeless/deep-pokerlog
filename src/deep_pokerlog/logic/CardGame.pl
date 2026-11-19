@@ -1,5 +1,5 @@
 % This is for creating all the probability of an image associated to the suit of the card made by the Neural Network
-nn("NAME OF THE NEURAL NETWORK", [X], Y, [hearts, clubs, spades]) :: suit(X, Y).
+nn(suit_net, [X], Y, [hearts, clubs, spades]) :: suit(X, Y).
 
 % Game rules: defining which suit beats the other
 beats(hearts, clubs).
@@ -21,4 +21,3 @@ play_game(Img1, Img2, Result) :-
     suit(Img1, Suit1), 
     suit(Img2, Suit2), 
     outcome(Suit1, Suit2, Result).
-    
