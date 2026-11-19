@@ -1,41 +1,47 @@
 \begin{frame}{The game and the task}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.52\textwidth}
-      \begin{block}{Cyclic suit rule}
-        \centering
-        \textcolor{red}{\Large$\heartsuit$} Hearts
-        $\succ$ Clubs $\clubsuit$
-
-        \vspace{0.5em}
-        Clubs $\succ$ Spades $\spadesuit$
-
-        \vspace{0.5em}
-        Spades $\succ$ \textcolor{red}{Hearts}
-
-        \vspace{0.8em}
-        Same suit $\Rightarrow$ draw
-      \end{block}
-      \small Card rank does not affect the outcome.
-    \column{0.45\textwidth}
-      \begin{block}{Example}
-        \centering
-        \fbox{\begin{minipage}[c][1.7cm][c]{0.32\linewidth}
-          \centering Player 1\\[0.2em]
-          \textcolor{red}{\Large$\heartsuit$}
-        \end{minipage}}
-        \hspace{0.4em}
-        \fbox{\begin{minipage}[c][1.7cm][c]{0.32\linewidth}
-          \centering Player 2\\[0.2em]
-          \Large$\clubsuit$
-        \end{minipage}}
-
-        \vspace{0.6em}
-        \textbf{Player 1 wins}
-      \end{block}
-  \end{columns}
-
-  \vspace{0.6em}
-  \centering
-  \small Input: two card images \qquad
-  Output: \texttt{player1}, \texttt{draw}, or \texttt{player2}
+	\small
+	The main objective of the two systems is to determine which of the two players wins based on these regulations:
+	
+	\vspace{0.35em}
+	\textbf{Input:} Two card images (one for each player) using exactly three suits: Hearts, Clubs, and Spades (Diamonds and Jokers excluded).
+	
+	\vspace{0.55em}
+	\begin{columns}[T,onlytextwidth]
+		\column{0.55\textwidth}
+		\begin{block}{}
+			\centering
+			\footnotesize
+			\renewcommand{\arraystretch}{1.25}
+			\begin{tabular}{ll}
+				\hline
+				\textcolor{red}{$\heartsuit$} Hearts beats $\clubsuit$ Clubs & Hearts wins \\
+				$\clubsuit$ Clubs beats $\spadesuit$ Spades & Clubs wins \\
+				$\spadesuit$ Spades beats \textcolor{red}{$\heartsuit$} Hearts & Spades wins \\
+				Same suit & Draw \\
+				\hline
+			\end{tabular}
+		\end{block}
+		\vspace{0.2em}
+		{\centering\footnotesize Card rank does not affect the outcome.\par}
+		
+		\column{0.42\textwidth}
+		\begin{block}{Example}
+			\centering
+			\fbox{\begin{minipage}[c][1.45cm][c]{0.34\linewidth}
+					\centering Player 1\\[0.2em]
+					\textcolor{red}{\Large$\heartsuit$}
+			\end{minipage}}
+			\hspace{0.4em}
+			\fbox{\begin{minipage}[c][1.45cm][c]{0.34\linewidth}
+					\centering Player 2\\[0.2em]
+					\Large$\clubsuit$
+			\end{minipage}}
+			
+			\vspace{0.5em}
+			\footnotesize\textbf{Player 1 wins} (\texttt{player1})
+		\end{block}
+	\end{columns}
+	
+	\vspace{0.55em}
+	\textbf{Output:} \texttt{player1} (if the first player wins), \texttt{draw} (if the suits are the same), \texttt{player2} (if the second player wins).
 \end{frame}

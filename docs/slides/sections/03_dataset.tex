@@ -1,12 +1,52 @@
 \begin{frame}{Dataset and card pairs}
-  \begin{itemize}
-    \item This is a very high quality dataset of playing card images. All images are 224 X 224 X 3 in jpg format. There are 7624 training images, 265 test images and 265 validation images % Inserire riferimento [https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification] %Inserire Cards Image Dataset e link a Kaggle.
-    \item Keep Hearts, Clubs and Spades; remove Diamonds and Jokers %inserire totale carte disponibili dopo la rimozione.
-    \item% Spiegare molto brevemente com'è avvenuta la creazione del dataset, quindi la creazione di un json tramite il file dataset.py e l'associazione di immagini tramite images.py con l'outcome delle partite usando le regole del gioco 
-    %foto del json, giusto per avere un'idea, potrebbe non essere necessario.
-    \item.
-  \end{itemize}
-
-  \pcending{Add actual image and pair counts for each split, sample cards
-  and a dataset reference.}
+	\small
+	Source: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
+	{Cards Image Dataset -- Classification (Kaggle)}.
+	We retain the official train/validation/test image splits and use only
+	Hearts, Clubs and Spades; Diamonds and Jokers are excluded.
+	
+	\vspace{0.5em}
+	\begin{columns}[c,onlytextwidth]
+		\column{0.55\textwidth}
+		\centering
+		\footnotesize
+		\begin{tabular}{lrrr}
+			\toprule
+			Split & Source images & Usable cards & Pair rows\\
+			\midrule
+			Train & 7,624 & 5,682 & 30,000\\
+			Validation & 265 & 195 & 6,000\\
+			Test & 265 & 195 & 6,000\\
+			\bottomrule
+		\end{tabular}
+		
+		\column{0.42\textwidth}
+		\centering
+		\includegraphics[height=1.35cm]{assets/figures/084.jpg}
+		\hspace{0.5em}
+		\includegraphics[height=1.35cm]{assets/figures/075.jpg}
+		
+		\vspace{0.3em}
+		\scriptsize Example training pair:\\
+		Six of Clubs vs Eight of Spades $\longrightarrow$ \texttt{player1}
+	\end{columns}
+	
+	\vspace{0.6em}
+	\begin{columns}[T,onlytextwidth]
+		\column{0.48\textwidth}
+		\begin{block}{Preparation}
+			\scriptsize
+			\texttt{dataset.py} checks split disjointness, samples ordered
+			image pairs within each split and writes CSV rows with paths,
+			suits and rule-derived outcomes (balanced across classes).
+		\end{block}
+		\column{0.48\textwidth}
+		\begin{block}{From CSV to model input}
+			\scriptsize
+			\texttt{images.py} loads RGB cards and resizes them to
+			$128\times128$. \texttt{pairs.py} builds labelled
+			\texttt{play\_game/3} queries for DeepProbLog, while
+			\texttt{baseline.py} exposes image-tensor pairs.
+		\end{block}
+	\end{columns}
 \end{frame}
