@@ -1,0 +1,53 @@
+# Example configuration for the current Kaggle image splits.
+project:                              # Project name and seed
+  name: "Deep PokerLog"               # Project display name
+  team: "Loss Angeles"                # Team display name
+  seed: 69                            # Repeat sampling and initialization
+
+data:                                 # Images and generated pairs
+  kaggle_id: "gpiosenka/cards-image-datasetclassification" # Kaggle dataset ID
+  raw_dir: "data/raw/cards"           # Original image folder
+  pairs_dir: "data/processed"        # Generated pair CSV folder
+
+  pairs:                              # Create pairs within splits
+    balanced: true                    # Equal counts per outcome
+    # Example: 30,000 pairs means 10,000 per outcome.
+    # false samples uniformly across all ordered pairs.
+    counts:                           # Total pairs per split
+      # Maximums apply to the current images. Each ordered pair appears once at most.
+      train: 30000                    # Max: 32,241,753 balanced, 32,279,442 total
+      valid: 6000                     # Max: 37,440 balanced, 37,830 total
+      test: 6000                      # Max: 37,440 balanced, 37,830 total
+
+model:                                # Model and hardware settings
+  device: "auto"                     # CUDA if available, otherwise CPU
+  # Set cpu or cuda to choose the device explicitly.
+  cnn:                                # Shared encoder architecture
+    input_size: 128                   # Square image size in pixels
+    conv_channels: [32, 64, 128]        # Channels per convolution block
+    kernel_size: 3                    # Convolution filter side length
+    dropout: 0.25                     # Baseline dropout probability
+
+  baseline:                           # Baseline classifier settings
+    hidden_size: 128                  # Hidden layer width
+
+pipeline:                             # Choose what to run
+  stages: [train]                     # Options: prepare, train, demo
+  models: [deepproblog]               # Baseline, DeepProbLog, or both
+  # Model names: baseline, deepproblog.
+
+training:                             # Training run settings
+  fractions: [0.2]                    # One fresh run on 6,000 pairs
+  # [0.2, 0.5, 1.0] runs 6,000, 15,000, and 30,000 pairs separately.
+  epochs: 3                           # Passes per fraction
+  batch_size: 32                      # Pairs per update
+  learning_rate: 0.001               # Adam update step size
+  optimizer: "adam"                  # Supported optimizer: Adam
+  cpu_threads: 4                      # PyTorch CPU threads
+
+deepproblog:                          # Logic engine settings
+  inference: "exact"                 # Exact probabilities from rules
+
+outputs:                              # Where results are saved
+  dir: "outputs"                     # Results root folder
+  experiment_name: "example"         # Name for this experiment

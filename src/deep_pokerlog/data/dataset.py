@@ -4,7 +4,10 @@ import hashlib
 import json
 import random
 import shutil
+from bisect import bisect_right
+from itertools import accumulate
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 import yaml
@@ -19,8 +22,8 @@ PAIRS_MANIFEST = ".pairs_manifest.json"
 PAIR_COLUMNS = ("image_x", "image_y", "suit_x", "suit_y", "outcome")
 
 
-def load_config():
-    with (PROJECT_ROOT / "config/config.yaml").open(encoding="utf-8") as file:
+def load_config(path=PROJECT_ROOT / "config/config.yaml"):
+    with Path(path).open(encoding="utf-8") as file:
         return yaml.safe_load(file)
 
 
@@ -29,6 +32,24 @@ def get_paths(config):
         PROJECT_ROOT / config["data"]["raw_dir"],
         PROJECT_ROOT / config["data"]["pairs_dir"],
     )
+
+
+def read_pair_rows(pairs_dir, split):
+    """Read and validate a prepared pair CSV for either model."""
+    if split not in SPLITS:
+        raise ValueError(f"Unknown split {split!r}; expected one of {SPLITS}")
+    csv_path = Path(pairs_dir) / f"{split}_pairs.csv"
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"Missing pair CSV: {csv_path}. Run the prepare stage first.")
+    frame = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
+    if tuple(frame.columns) != PAIR_COLUMNS:
+        raise ValueError(f"Expected columns {PAIR_COLUMNS} in {csv_path}, got {tuple(frame.columns)}")
+    if frame.empty:
+        raise ValueError(f"Pair CSV is empty: {csv_path}")
+    invalid = frame.loc[~frame["outcome"].isin(OUTCOMES), "outcome"]
+    if not invalid.empty:
+        raise ValueError(f"Invalid outcome {invalid.iloc[0]!r} in {csv_path}")
+    return frame
 
 
 def get_suit(class_name):
@@ -123,56 +144,105 @@ def pairs_are_ready(pairs_dir, signature):
         return False
 
 
-def generate_pairs(images, dataset_dir, n_per_outcome, random_seed):
-    """Generate balanced pairs, with relative paths and no duplicate examples."""
-    if not isinstance(n_per_outcome, int) or isinstance(n_per_outcome, bool) or n_per_outcome <= 0:
-        raise ValueError("pairs_per_outcome must be a positive integer")
-    images = {suit: sorted(images[suit]) for suit in SUITS}
+def pair_blocks(images):
+    """Group the index ranges for ordered pairs by outcome."""
+    blocks = {outcome: [] for outcome in OUTCOMES}
+    for x in SUITS:
+        for y in SUITS:
+            size = len(images[x]) * max(0, len(images[y]) - (x == y))
+            if size:
+                blocks[RULES[x, y]].append((x, y, size))
+    return blocks
+
+
+def pair_capacity(blocks):
+    return {outcome: sum(size for _, _, size in blocks[outcome]) for outcome in OUTCOMES}
+
+
+def sample_pair_rows(images, blocks, count, rng):
+    ends = list(accumulate(size for _, _, size in blocks))
+    total = ends[-1] if ends else 0
+    for index in rng.sample(range(total), count):
+        block_index = bisect_right(ends, index)
+        start = ends[block_index - 1] if block_index else 0
+        x, y, _ = blocks[block_index]
+        first, second = divmod(index - start, len(images[y]) - (x == y))
+        # Equal-suit blocks omit the diagonal and include both orders.
+        if x == y and second >= first:
+            second += 1
+        yield images[x][first], images[y][second], x, y, RULES[x, y]
+
+
+def generate_pairs(images, dataset_dir, count, random_seed, *, balanced=True):
+    """Sample unique ordered pairs uniformly within each outcome or globally."""
+    if type(count) is not int or count <= 0:
+        raise ValueError("Pair count must be a positive integer")
+    if type(balanced) is not bool:
+        raise ValueError("data.pairs.balanced must be true or false")
+    if balanced and count % len(OUTCOMES):
+        raise ValueError("Balanced pair count must be a multiple of three")
+
+    blocks = pair_blocks(images)
+    capacities = pair_capacity(blocks)
+    available = len(OUTCOMES) * min(capacities.values()) if balanced else sum(capacities.values())
+    if count > available:
+        mode = "balanced" if balanced else "unbalanced"
+        by_outcome = ", ".join(f"{outcome}={size}" for outcome, size in capacities.items())
+        raise ValueError(f"Requested {count} {mode} pairs, maximum is {available} ({by_outcome})")
+
+    images = {
+        suit: [path.relative_to(dataset_dir).as_posix() for path in sorted(images[suit])]
+        for suit in SUITS
+    }
     rng = random.Random(random_seed)
-    rows = []
-    used_pairs = set()
-    for outcome in OUTCOMES:
-        combinations = [pair for pair, result in RULES.items() if result == outcome]
-        capacity = sum(
-            len(images[x]) * (len(images[x]) - 1) // 2 if x == y
-            else len(images[x]) * len(images[y])
-            for x, y in combinations
-        )
-        if n_per_outcome > capacity:
-            raise ValueError(f"Requested {n_per_outcome} {outcome} pairs; only {capacity} available")
-        generated = 0
-        for _ in range(max(10000, n_per_outcome * 100)):
-            suit_x, suit_y = rng.choice(combinations)
-            if not images[suit_x] or not images[suit_y]:
-                continue
-            image_x = rng.choice(images[suit_x])
-            image_y = rng.choice(images[suit_y])
-            if image_x == image_y:
-                continue
-            key = tuple(sorted((image_x, image_y))) if outcome == "draw" else (image_x, image_y)
-            if key in used_pairs:
-                continue
-            used_pairs.add(key)
-            rows.append({
-                "image_x": image_x.relative_to(dataset_dir).as_posix(),
-                "image_y": image_y.relative_to(dataset_dir).as_posix(),
-                "suit_x": suit_x,
-                "suit_y": suit_y,
-                "outcome": outcome,
-            })
-            generated += 1
-            if generated == n_per_outcome:
-                break
-        if generated != n_per_outcome:
-            raise ValueError(f"Could only generate {generated}/{n_per_outcome} pairs for {outcome}")
+    if balanced:
+        rows = [row for outcome in OUTCOMES
+                for row in sample_pair_rows(images, blocks[outcome], count // len(OUTCOMES), rng)]
+    else:
+        all_blocks = [block for outcome in OUTCOMES for block in blocks[outcome]]
+        rows = list(sample_pair_rows(images, all_blocks, count, rng))
     rng.shuffle(rows)
     return pd.DataFrame(rows, columns=PAIR_COLUMNS)
 
 
+def pair_settings(data):
+    if "pairs" in data:
+        counts = data["pairs"]["counts"]
+        balanced = data["pairs"]["balanced"]
+    else:
+        # Older configurations express balanced counts per outcome.
+        legacy_splits = data["splits"]
+        counts = {split: settings["pairs_per_outcome"] for split, settings in legacy_splits.items()}
+        if any(type(count) is not int for count in counts.values()):
+            raise ValueError("pairs_per_outcome must be a positive integer")
+        counts = {split: count * len(OUTCOMES) for split, count in counts.items()}
+        balanced = True
+
+    if not isinstance(counts, dict) or set(counts) != set(SPLITS):
+        raise ValueError("data.pairs.counts must contain train, valid and test")
+    if type(balanced) is not bool:
+        raise ValueError("data.pairs.balanced must be true or false")
+    for split, count in counts.items():
+        if type(count) is not int or count <= 0:
+            raise ValueError(f"{split} pair count must be a positive integer")
+        if balanced and count % len(OUTCOMES):
+            raise ValueError(f"{split} balanced pair count must be a multiple of three")
+    return counts, balanced
+
+
+def print_pair_summary(split, images, outcomes):
+    image_counts = ", ".join(f"{suit}={len(images[suit])}" for suit in SUITS)
+    capacities = pair_capacity(pair_blocks(images))
+    possible = ", ".join(f"{outcome}={capacities[outcome]}" for outcome in OUTCOMES)
+    generated = outcomes.value_counts()
+    distribution = ", ".join(f"{outcome}={generated.get(outcome, 0)}" for outcome in OUTCOMES)
+    print(f"{split}: images ({image_counts}), possible pairs {sum(capacities.values())} "
+          f"({possible}), generated pairs {len(outcomes)} ({distribution})")
+
+
 def prepare_dataset(config):
     """Keep Kaggle's image splits and create pairs independently within each."""
-    if set(config["data"]["splits"]) != set(SPLITS):
-        raise ValueError("Expected train, valid and test split settings")
+    counts, balanced = pair_settings(config["data"])
     dataset_dir, pairs_dir = get_paths(config)
     if dataset_dir.resolve() == pairs_dir.resolve() or dataset_dir.resolve() in pairs_dir.resolve().parents:
         raise ValueError("pairs_dir must be outside raw_dir")
@@ -180,36 +250,46 @@ def prepare_dataset(config):
     split_images = {split: collect_images(dataset_dir / split) for split in SPLITS}
     fingerprint = validate_disjoint_splits(split_images)
     signature = hashlib.sha256(json.dumps({
-        "version": 1,  # Bump when changing the pair-generation algorithm.
+        "version": 2,  # Bump when changing the pair-generation algorithm.
         "images": fingerprint,
         "seed": config["project"]["seed"],
-        "splits": config["data"]["splits"],
+        "pairs": {"counts": counts, "balanced": balanced},
         "columns": PAIR_COLUMNS,
         "rules": sorted((x, y, result) for (x, y), result in RULES.items()),
     }, sort_keys=True).encode()).hexdigest()
     if pairs_are_ready(pairs_dir, signature):
         print("Dataset already complete. Reusing existing images and pair CSVs.")
+        for split in SPLITS:
+            print_pair_summary(split, split_images[split], read_pair_rows(pairs_dir, split)["outcome"])
         return
     # Generate all splits before writing, so invalid settings leave no partial CSV set.
-    pairs = {
-        split: generate_pairs(
-            split_images[split], dataset_dir,
-            config["data"]["splits"][split]["pairs_per_outcome"],
-            config["project"]["seed"] + offset,
-        )
-        for offset, split in enumerate(SPLITS)
-    }
+    pairs = {}
+    for offset, split in enumerate(SPLITS):
+        try:
+            pairs[split] = generate_pairs(
+                split_images[split], dataset_dir, counts[split],
+                config["project"]["seed"] + offset, balanced=balanced,
+            )
+        except ValueError as error:
+            raise ValueError(f"{split}: {error}") from error
     pairs_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = pairs_dir / PAIRS_MANIFEST
-    manifest_path.unlink(missing_ok=True)
-    for split, frame in pairs.items():
-        output = pairs_dir / f"{split}_pairs.csv"
-        frame.to_csv(output, index=False)
-        print(f"Saved {len(frame)} pairs to {output}")
-    manifest_path.write_text(json.dumps({
-        "signature": signature,
-        "files": {split: file_sha256(pairs_dir / f"{split}_pairs.csv") for split in SPLITS},
-    }), encoding="utf-8")
+    with TemporaryDirectory(dir=pairs_dir) as temp:
+        pending = Path(temp)
+        files = {}
+        for split, frame in pairs.items():
+            output = pending / f"{split}_pairs.csv"
+            frame.to_csv(output, index=False)
+            files[split] = file_sha256(output)
+        pending_manifest = pending / PAIRS_MANIFEST
+        pending_manifest.write_text(json.dumps({"signature": signature, "files": files}), encoding="utf-8")
+        manifest_path.unlink(missing_ok=True)
+        for split, frame in pairs.items():
+            output = pairs_dir / f"{split}_pairs.csv"
+            (pending / output.name).replace(output)
+            print(f"Saved {len(frame)} pairs to {output}")
+            print_pair_summary(split, split_images[split], frame["outcome"])
+        pending_manifest.replace(manifest_path)
 
 
 if __name__ == "__main__":

@@ -15,4 +15,4 @@ where = ["src"]
 deep_pokerlog = ["logic/*.pl"]
 
 [project.scripts]
-deep-pokerlog = "deep_pokerlog.main:main"
+deep-pokerlog = "deep_pokerlog.main:cli"

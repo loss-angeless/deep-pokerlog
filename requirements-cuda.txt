@@ -1,0 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+-r requirements.txt
+
+# Select the CUDA builds of the versions pinned in requirements.txt.
+torch==2.9.0+cu128
+torchvision==0.24.0+cu128

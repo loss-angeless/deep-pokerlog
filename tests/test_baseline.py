@@ -14,7 +14,7 @@ SIZE = 128
 
 def load_config():
     root = Path(__file__).resolve().parents[1]
-    return yaml.safe_load((root / "config" / "config.yaml").read_text(encoding="utf-8"))
+    return yaml.safe_load((root / "config" / "example.yaml").read_text(encoding="utf-8"))
 
 
 def random_pair(batch_size):

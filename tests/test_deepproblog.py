@@ -7,7 +7,7 @@ import pytest
 import torch
 from PIL import Image
 
-from deep_pokerlog.data.dataset import PAIR_COLUMNS, SPLITS, load_config
+from deep_pokerlog.data.dataset import PAIR_COLUMNS, PROJECT_ROOT, SPLITS, load_config
 from deep_pokerlog.data.pairs import load_pair_datasets
 from deep_pokerlog.game import OUTCOMES, RULES, SUITS
 from deep_pokerlog.models.deepproblog import build_deepproblog_model, predict_outcomes
@@ -15,7 +15,7 @@ from deep_pokerlog.models.suit_classifier import SuitClassifier
 
 
 def make_datasets(tmp_path):
-    config = load_config()
+    config = load_config(PROJECT_ROOT / "config/example.yaml")
     raw = tmp_path / "raw"
     pairs = tmp_path / "pairs"
     pairs.mkdir()

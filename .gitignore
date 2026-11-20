@@ -23,8 +23,8 @@ data/processed/*
 src/deep_pokerlog/data/cards-image-datasetclassification/
 
 # Generated outputs
-outputs/*
-!outputs/.gitkeep
+/outputs/*
+!/outputs/comparison_v1/
 
 # LaTeX build files in documentation
 /docs/**/*.aux
@@ -66,6 +66,7 @@ outputs/*
 *.pth
 *.pt
 *.ckpt
+!/outputs/comparison_v1/*/fraction_*/seed_*/best.pt
 
 # System files
 .DS_Store

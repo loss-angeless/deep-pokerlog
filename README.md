@@ -32,21 +32,93 @@ python -m pip install -e . --no-deps
 python -m pytest -q
 ```
 
+### NVIDIA GPU (Windows or Linux)
+
+Use the same Conda environment and install the project's CUDA dependencies:
+
+```bash
+conda activate deep-pokerlog
+python -m pip install -r requirements-cuda.txt
+python -m pip install -e . --no-deps
+```
+
+`requirements-cuda.txt` selects the official CUDA 12.8 builds of PyTorch and
+TorchVision. Use an NVIDIA driver compatible with CUDA 12.8. Check that PyTorch
+can create a tensor on the GPU before starting a long run:
+
+```bash
+python -c "import torch; assert torch.cuda.is_available(), 'CUDA is unavailable'; print(torch.cuda.get_device_name(0), torch.ones(1, device='cuda').device)"
+```
+
+Use the same training YAML files on either device. Their `model.device: auto`
+selects CUDA when PyTorch detects it. Set `model.device: cuda` in your run
+configuration if the run must use the GPU. Use a new `outputs.experiment_name`
+when repeating an existing experiment on a different device. The actual
+device and package versions are recorded in `run.json`.
+
 
 ## Run project
 
 ```bash
-python -m deep_pokerlog
+python -m deep_pokerlog --config config/example.yaml
 ```
 
-At present, the main entry point prepares the dataset, initializes the baseline
-and suit classifier, and then exits. On the
-first run it downloads the original images and creates the three pair CSVs.
-Later runs verify the images and reuse the CSVs if they match the current seed,
-pair counts and input images. Missing or modified CSVs are regenerated without
-downloading a complete local image dataset again. Training and evaluation are
-not started yet. The models use independent weights and the configured device
-(`auto` selects CUDA when available, otherwise CPU).
+Select a YAML file with `--config` and set `pipeline.stages` in that file to
+choose what the command runs:
+
+- `[prepare]` downloads or reuses the dataset and prepares the pair CSVs.
+- `[train]` uses the prepared train and validation CSVs. Select `[baseline]`,
+  `[deepproblog]` or `[baseline, deepproblog]` under `pipeline.models`.
+  Choose fractions, epochs and batch size under `training`.
+- `[prepare, train]` prepares the dataset and then trains the selected models.
+- `[demo]` runs one DeepProbLog prediction with untrained weights using the
+  prepared CSVs.
+
+The device is configured under `model.device`. `auto` uses CUDA when available
+and CPU otherwise. `training.cpu_threads` controls CPU threads when set.
+Each training fraction starts with fresh weights and uses a reproducible sample
+that preserves the outcome proportions. Both trainers select the same rows for
+the same CSV, fraction and seed. Training evaluates the full validation split
+after each epoch and saves the checkpoint with the lowest validation loss.
+
+DeepProbLog runs an exact query for each pair and uses the negative log of the
+correct outcome's probability as its loss. Gradients flow through the query to
+the suit CNN. The saved weights belong to `SuitClassifier`. Rebuild the logic
+model and register the image source after loading those weights for inference.
+
+Look under `outputs/<experiment_name>/<model>/fraction_<fraction>/seed_<seed>/`
+for the files below. Set a new `outputs.experiment_name` for each rerun to keep
+earlier runs.
+
+| File | What it contains | What you can plot |
+|---|---|---|
+| `history.csv` | Per-epoch loss, accuracy, macro-F1, pair counts, train/validation time and new-best flag | Learning curves, generalization gap, validation score by fraction, training time and pairs per second |
+| `batch_history.csv` | Loss and accuracy for each train and validation batch, with pair counts and cumulative pairs within the epoch | Batch curves and moving averages |
+| `confusion.csv` | Actual versus predicted outcome counts by epoch and split | Confusion matrices and precision, recall and F1 per outcome |
+| `run.json` | Config snapshot, model size, runtime versions, device, seed, fraction, counts and dataset hashes | Labels and context for comparisons |
+| `split.json` | Selected training row indices and CSV hashes | Check that the two runs used the same examples |
+| `best.pt` | Weights and metadata for the epoch with the lowest validation loss | Reload for separate test evaluation |
+
+The training metrics describe batches as the weights change. Use validation
+metrics for comparisons between checkpoints. `total_train_seconds` sums training
+time only. Add `valid_seconds` across epochs to include validation time. Final
+test scores and inference timings come from the evaluation stage.
+
+### Full training runs
+
+Run `prepare` once to create the ordered pair CSVs, including when upgrading
+from the previous sampler. Keep those CSVs for both model runs. From the
+repository root:
+
+```bash
+python -m deep_pokerlog --config config/train_baseline_full.yaml
+python -m deep_pokerlog --config config/train_deepproblog_full.yaml
+```
+
+Each configuration trains for 20 epochs at each fraction (20%, 50%, 100%).
+Both use the same pair CSVs and seed. Results go into separate model folders
+under `outputs/comparison_v1/`. Run them one at a time if you want to compare
+training times on the same machine.
 
 ## Models
 
@@ -75,14 +147,10 @@ or other image conversion is added. The common convolution settings come from
 
 Source: [Cards Image Dataset — Classification (Kaggle)](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification)
 
-Prepare the dataset from the project root after installing the project:
-
-```bash
-python -m deep_pokerlog.data.dataset
-```
-
-The script reads the Kaggle ID, paths, seed and pair counts from
-`config/config.yaml`. It downloads the original files into:
+Prepare the dataset by setting `pipeline.stages: [prepare]` in a copy of
+`config/example.yaml` and passing that copy to `--config`. The preparation stage
+reads the Kaggle ID, paths, seed and pair counts from the selected YAML. It
+downloads the original files into:
 
 ```text
 data/raw/cards/
@@ -100,9 +168,19 @@ the script checks that no byte-identical image occurs across splits; it stops
 with an error if it finds one. No new split percentages are applied.
 
 Each CSV contains `image_x,image_y,suit_x,suit_y,outcome`. Image paths are relative
-to `data.raw_dir`, not to the CSV directory. Each split has the configured
-`pairs_per_outcome` examples for each of the three outcomes. An image is never
-paired with itself; ordered win pairs and unordered draw pairs are unique.
+to `data.raw_dir`. `data.pairs.counts` gives the total for each split (30,000
+train, 6,000 validation and 6,000 test by default). All pairs are ordered. `A–B`
+and `B–A` are distinct even for a draw. An image can appear in multiple pairs.
+Each ordered pair appears at most once, and the two image paths must differ.
+
+- With `data.pairs.balanced: true`, each outcome gets one third of the pairs.
+  Counts must be multiples of three. Sampling is uniform within each outcome.
+- With `data.pairs.balanced: false`, sampling is uniform across all ordered
+  pairs and the outcome counts follow from the sample.
+
+Both modes sample without replacement. Preparation checks capacity and reports
+available images by suit, possible pairs and the observed outcome counts for
+each split. Keep the three prepared CSVs for the duration of a comparison.
 
 `deep_pokerlog.data.pairs.load_pair_datasets(config)` wraps these CSVs as
 DeepProbLog query datasets. Each split's `to_query(i)` creates a `play_game/3`
@@ -130,7 +208,7 @@ moved or deleted automatically.
 
 | Path | Purpose |
 |---|---|
-| `config/config.yaml` | Settings for the dataset, models, training, and evaluation |
+| `config/` | Annotated example and YAML files for full training runs |
 | `src/deep_pokerlog/data/` | Load card images, create image pairs, and build DeepProbLog queries |
 | `src/deep_pokerlog/models/` | Suit classifier and neural baseline |
 | `src/deep_pokerlog/logic/CardGame.pl` | Neural predicates and game rules |
@@ -143,13 +221,8 @@ moved or deleted automatically.
 
 ## Current Status
 
-**Available:** Configuration, Conda environment, dataset download and pair
-preparation, both CNNs, and exact DeepProbLog inference connected to the suit
-classifier and each split's image tensor source.
-
-Running `python -m deep_pokerlog` prepares the dataset, initializes both models,
-and prints `P(player1)`, `P(draw)` and `P(player2)` for the first test pair. These
-are predictions from an untrained model, not evaluation metrics.
+**Available:** Dataset preparation, training and validation for both models,
+checkpoint saving, and exact DeepProbLog inference.
 
 `models/deepproblog.py` wraps the same `SuitClassifier` instance in a softmax
 adapter, registers it as `suit_net` with batching enabled, and loads
@@ -158,12 +231,9 @@ logits. `predict_outcomes(model, dataset, index)` returns a differentiable tenso
 in the shared `OUTCOMES` order; callers control train/eval mode and gradients.
 The adapter moves image batches to the classifier's device.
 
-**Still to build:** Training and evaluation. Integration tests cover all nine
+**Still to build:** Final test evaluation. Integration tests cover all nine
 suit combinations, split source resolution, and gradients through exact
 inference into the real CNN.
-
-The current Python modules are starting points with TODO notes. **No models have been trained yet.**
-
 
 ## Experiments
 

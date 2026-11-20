@@ -1,0 +1,96 @@
+{
+  "model": "baseline",
+  "experiment": "comparison_v1",
+  "fraction": 0.2,
+  "seed": 69,
+  "train_pairs": 6000,
+  "valid_pairs": 6000,
+  "outcomes": [
+    "player1",
+    "draw",
+    "player2"
+  ],
+  "epochs": 20,
+  "parameters": 126979,
+  "checkpoint_selection": "min_valid_loss",
+  "csv_sha256": {
+    "train": "4888f510fdff849e049ba98b9c87be74ef95a9c647e188a2fb367c706dbda1eb",
+    "valid": "55584d95fb38e67b0d9d064b5ab35dec38f9ccbf0ed60db55dc971d9a597411c",
+    "test": "267cb6edb60e314114e3caf1b53e346a5234f602a29b0882297b5252a797b02d"
+  },
+  "started_at_utc": "2026-11-18T19:09:27.717329+00:00",
+  "runtime": {
+    "device": "cuda",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_threads": 8,
+    "python": "3.11.18",
+    "torch": "2.9.0+cu128",
+    "torchvision": "0.24.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "cuda": "12.8"
+  },
+  "config": {
+    "project": {
+      "name": "Deep PokerLog",
+      "team": "Loss Angeles",
+      "seed": 69
+    },
+    "data": {
+      "kaggle_id": "gpiosenka/cards-image-datasetclassification",
+      "raw_dir": "data/raw/cards",
+      "pairs_dir": "data/processed",
+      "pairs": {
+        "balanced": true,
+        "counts": {
+          "train": 30000,
+          "valid": 6000,
+          "test": 6000
+        }
+      }
+    },
+    "model": {
+      "device": "auto",
+      "cnn": {
+        "input_size": 128,
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "kernel_size": 3,
+        "dropout": 0.25
+      },
+      "baseline": {
+        "hidden_size": 128
+      }
+    },
+    "pipeline": {
+      "stages": [
+        "train"
+      ],
+      "models": [
+        "baseline"
+      ]
+    },
+    "training": {
+      "fractions": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "epochs": 20,
+      "batch_size": 32,
+      "learning_rate": 0.001,
+      "optimizer": "adam",
+      "cpu_threads": 4
+    },
+    "deepproblog": {
+      "inference": "exact"
+    },
+    "outputs": {
+      "dir": "outputs",
+      "experiment_name": "comparison_v1"
+    }
+  }
+}
