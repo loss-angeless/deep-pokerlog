@@ -1,26 +1,25 @@
 \begin{frame}{Computational cost}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.48\textwidth}
-      \begin{block}{Training time}
-        \centering
-        Compare total training seconds at each data fraction.\\[0.5em]
-        \small Values: pending training runs
-      \end{block}
-    \column{0.48\textwidth}
-      \begin{block}{Inference cost}
-        \centering
-        Measure seconds per pair or pairs per second.\\[0.5em]
-        \small Values: pending evaluation
-      \end{block}
-  \end{columns}
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Training pairs & CNN baseline & DeepProbLog & DeepProbLog / baseline\\
+    \midrule
+    6,000 (20\%) & 9 min 46 s & 1 h 38 min & 10.0$\times$\\
+    15,000 (50\%) & 17 min 38 s & 3 h 08 min & 10.7$\times$\\
+    30,000 (100\%) & 31 min 05 s & 5 h 59 min & 11.6$\times$\\
+    \bottomrule
+  \end{tabular}
 
+  \vspace{0.8em}
   \begin{itemize}
-    \item Record the actual device, batch size and timing scope.
-    \item Keep model loading separate from prediction time.
-    \item Exact logical inference is part of DeepProbLog prediction time.
+    \item Times include all 20 epochs of training and validation on the
+    NVIDIA GeForce RTX 5060 Laptop GPU.
+    \item Exact logical inference contributes to DeepProbLog's training cost.
+    \item Comparable held-out inference time per pair was not recorded.
   \end{itemize}
 
   \centering
-  \scriptsize Training logs record epoch training and validation time;
-  comparable held-out inference timings have not been generated yet.
+  \scriptsize Training times are specific to this hardware, software stack
+  and single seed; they do not measure inference latency.
 \end{frame}

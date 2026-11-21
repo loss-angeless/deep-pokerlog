@@ -1,30 +1,14 @@
-\begin{frame}{Learning and validation}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.48\textwidth}
-      \begin{block}{Approach A: DeepProbLog}
-        \centering
-        \vspace{1.6em}
-        \small Training and validation loss curves\\
-        \texttt{history.csv}\\
-        \vspace{1.6em}
-      \end{block}
-    \column{0.48\textwidth}
-      \begin{block}{Approach B: baseline}
-        \centering
-        \vspace{1.6em}
-        \small Training and validation loss curves\\
-        \texttt{history.csv}\\
-        \vspace{1.6em}
-      \end{block}
-  \end{columns}
+\begin{frame}{Learning and validation (100\% training data)}
+  \centering
+  \includegraphics[width=\textwidth,height=0.69\textheight,keepaspectratio]
+    {assets/figures/learning_100.png}
 
-  \begin{block}{Results pending}
-    No training runs are currently available. Add the same training fraction
-    and seed to both panels, mark each best-validation checkpoint, then describe
-    convergence and any train--validation gap.
-  \end{block}
-
-  \scriptsize Both losses are averaged per pair over each epoch: cross-entropy
-  for the baseline and negative log-probability of the correct query for
-  DeepProbLog. Do not compare loss magnitudes alone across objectives.
+  \vspace{0.2em}
+  \scriptsize
+  The dashed line marks the minimum-validation-loss checkpoint
+  (baseline: epoch 13; DeepProbLog: epoch 15). DeepProbLog's training
+  accuracy rose from 86.64\% to 90.33\% between epochs 15 and 20, while
+  validation accuracy fell from 71.33\% to 47.78\%. The loss panels use
+  separate scales and different objectives; compare curves within each panel,
+  not loss magnitudes across models.
 \end{frame}

@@ -1,26 +1,51 @@
-\begin{frame}{Error analysis}
+\begin{frame}{Validation error analysis: DeepProbLog at 100\%}
+  \small
+  The selected checkpoint (epoch 15) loses validation accuracy by epoch 20,
+  although training accuracy continues to increase.
+
+  \vspace{0.45em}
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
-      \begin{block}{DeepProbLog}
-        \centering
-        Test confusion matrix\\
-        \small Awaiting held-out predictions
-      \end{block}
+      \centering
+      \textbf{Best checkpoint: epoch 15}\\
+      \scriptsize Actual rows; predicted columns
+
+      \vspace{0.2em}
+      \begin{tabular}{lrrr}
+        \toprule
+        & P1 & Draw & P2\\
+        \midrule
+        P1 & 1,400 & 324 & 276\\
+        Draw & 247 & 1,473 & 280\\
+        P2 & 277 & 316 & 1,407\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.2em}
+      \scriptsize Validation accuracy: 71.33\%
     \column{0.48\textwidth}
-      \begin{block}{Neural baseline}
-        \centering
-        Test confusion matrix\\
-        \small Awaiting held-out predictions
-      \end{block}
+      \centering
+      \textbf{Final epoch: 20}\\
+      \scriptsize Actual rows; predicted columns
+
+      \vspace{0.2em}
+      \begin{tabular}{lrrr}
+        \toprule
+        & P1 & Draw & P2\\
+        \midrule
+        P1 & 584 & 852 & 564\\
+        Draw & 147 & 1,694 & 159\\
+        P2 & 521 & 890 & 589\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.2em}
+      \scriptsize Validation accuracy: 47.78\%
   \end{columns}
 
-  \begin{itemize}
-    \item Use identical outcome axes and normalization for both matrices.
-    \item Inspect representative wrong card pairs after test evaluation.
-    \item A correct game outcome does not by itself prove that the model
-    recognized each suit correctly.
-  \end{itemize}
-
-  \centering
-  \scriptsize No held-out test error analysis is available yet.
+  \vspace{0.5em}
+  \scriptsize Each actual class has 2,000 pairs. By epoch 20, 57.27\% of
+  validation pairs were predicted as draws (one third are draws in the labels).
+  These are validation—not test—confusion matrices; comparable test matrices
+  were not included in the checkpoint analysis.
 \end{frame}
