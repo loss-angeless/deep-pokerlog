@@ -8,7 +8,7 @@ from tqdm import tqdm
 from deep_pokerlog.data.dataset import get_paths
 from deep_pokerlog.data.pairs import CardPairDataset
 from deep_pokerlog.game import OUTCOMES
-from deep_pokerlog.models.deepproblog import build_deepproblog_model
+from deep_pokerlog.models.deepproblog import build_deepproblog_model, predict_outcome_batch
 from deep_pokerlog.models.suit_classifier import SuitClassifier
 from deep_pokerlog.training.common import fit, validate_training_settings
 from deep_pokerlog.training.epoch_metrics import EpochMetrics
@@ -30,22 +30,13 @@ def run_epoch(model, dataset, loader, device, optimizer=None, *, progress_label=
         for indices in batches:
             if training:
                 optimizer.zero_grad(set_to_none=True)
-            labelled = [dataset.to_query(index) for index in indices.tolist()]
+            indices = indices.tolist()
             targets = torch.tensor(
-                [outcome_terms.index(query.query.args[-1]) for query in labelled], device=device,
+                [outcome_terms.index(dataset.to_query(index).query.args[-1]) for index in indices],
+                device=device,
             )
             # Leave the outcome open so one query gives both the loss and the prediction.
-            queries = [query.variable_output() for query in labelled]
-            results = model.solve(queries)
-            probabilities = torch.stack([
-                torch.stack([
-                    torch.as_tensor(
-                        result.result.get(query.replace_output([outcome]).query, 0.0), device=device,
-                    )
-                    for outcome in outcome_terms
-                ])
-                for query, result in zip(queries, results, strict=True)
-            ])
+            probabilities = predict_outcome_batch(model, dataset, indices, device)
             p_correct = probabilities.gather(1, targets.unsqueeze(1))
             loss = -p_correct.clamp_min(1e-9).log().mean()
             metrics.update(loss, probabilities.argmax(dim=1), targets)

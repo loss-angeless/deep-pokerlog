@@ -1,0 +1,51 @@
+project:
+  name: "Deep PokerLog"
+  team: "Loss Angeles"
+  seed: 69
+
+data:
+  kaggle_id: "gpiosenka/cards-image-datasetclassification"
+  raw_dir: "data/raw/cards"
+  pairs_dir: "data/processed"
+  pairs:
+    balanced: true
+    counts:
+      train: 30000
+      valid: 6000
+      test: 6000
+
+model:
+  device: auto
+  cnn:
+    input_size: 128
+    conv_channels: [32, 64, 128]
+    kernel_size: 3
+    dropout: 0.25
+  baseline:
+    hidden_size: 128
+
+pipeline:
+  stages: [evaluate]
+  models: [baseline, deepproblog]
+
+training:
+  fractions: [0.2, 0.5, 1.0]
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: adam
+  cpu_threads: 4
+
+deepproblog:
+  inference: exact
+
+outputs:
+  dir: outputs
+  experiment_name: comparison_v1
+
+evaluation:
+  split: test
+  fractions: [0.2, 0.5, 1.0]
+  batch_size: 32
+  warmup_batches: 1
+  save_predictions: true

@@ -45,13 +45,13 @@ def main(config=None) -> None:
     pipeline = config.get("pipeline", {})
     # Configurations from before stage selection keep their original entry point.
     stages = pipeline.get("stages", ["prepare", "demo"])
-    supported = ("prepare", "train", "demo")
+    supported = ("prepare", "train", "evaluate", "demo")
     if (not isinstance(stages, list) or not stages
             or any(stage not in supported for stage in stages)
             or len(set(stages)) != len(stages)):
         raise ValueError(f"pipeline.stages must list distinct stages from {supported}")
     models = pipeline.get("models")
-    if "train" in stages and (
+    if ("train" in stages or "evaluate" in stages) and (
         not isinstance(models, list) or not models
         or any(model not in ("baseline", "deepproblog") for model in models)
         or len(set(models)) != len(models)
@@ -75,6 +75,10 @@ def main(config=None) -> None:
                     from deep_pokerlog.training.train_deepproblog import train_deepproblog
 
                     train_deepproblog(config, device)
+        elif stage == "evaluate":
+            from deep_pokerlog.evaluation.evaluate import evaluate
+
+            evaluate(config, resolve_device(config), models)
         elif stage == "demo":
             run_demo(config)
 

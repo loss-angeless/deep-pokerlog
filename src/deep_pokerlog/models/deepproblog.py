@@ -40,6 +40,26 @@ def build_deepproblog_model(config, classifier, datasets):
     return model
 
 
+def predict_outcome_batch(model, dataset, indices, device=None):
+    """Return (B, 3) outcome probabilities for several rows of a dataset.
+
+    Each row's outcome is left open, so one query per pair gives the
+    probability of every outcome. Outcomes the solver cannot derive get 0.
+    """
+    queries = [dataset.to_query(index).variable_output() for index in indices]
+    results = model.solve(queries)
+    outcome_terms = [Term(outcome) for outcome in OUTCOMES]
+    return torch.stack([
+        torch.stack([
+            torch.as_tensor(
+                result.result.get(query.replace_output([outcome]).query, 0.0), device=device,
+            )
+            for outcome in outcome_terms
+        ])
+        for query, result in zip(queries, results, strict=True)
+    ])
+
+
 def predict_outcomes(model, dataset, index=0):
     """Return differentiable probabilities ordered as player1, draw, player2.
 
