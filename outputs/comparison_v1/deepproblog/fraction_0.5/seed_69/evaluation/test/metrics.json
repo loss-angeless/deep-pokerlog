@@ -1,0 +1,66 @@
+{
+  "model": "deepproblog",
+  "fraction": 0.5,
+  "seed": 69,
+  "split": "test",
+  "checkpoint": "outputs/comparison_v1/deepproblog/fraction_0.5/seed_69/best.pt",
+  "checkpoint_epoch": 18,
+  "checkpoint_valid_loss": 0.38087849334875745,
+  "csv_sha256": "267cb6edb60e314114e3caf1b53e346a5234f602a29b0882297b5252a797b02d",
+  "outcomes": [
+    "player1",
+    "draw",
+    "player2"
+  ],
+  "evaluated_at_utc": "2026-11-21T14:35:07.579823+00:00",
+  "runtime": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+    "cpu_threads": 4,
+    "python": "3.11.18",
+    "torch": "2.9.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "cuda": "12.8",
+    "deepproblog": "2.1.0"
+  },
+  "pairs": 6000,
+  "accuracy": 0.7958333333333333,
+  "macro_f1": 0.7957659181972092,
+  "per_outcome": {
+    "player1": {
+      "precision": 0.8016486347243689,
+      "recall": 0.778,
+      "f1": 0.7896472976401928,
+      "support": 2000
+    },
+    "draw": {
+      "precision": 0.7796208530805687,
+      "recall": 0.8225,
+      "f1": 0.8004866180048662,
+      "support": 2000
+    },
+    "player2": {
+      "precision": 0.8075936377629553,
+      "recall": 0.787,
+      "f1": 0.7971638389465687,
+      "support": 2000
+    }
+  },
+  "confusion": [
+    [
+      1556,
+      243,
+      201
+    ],
+    [
+      181,
+      1645,
+      174
+    ],
+    [
+      204,
+      222,
+      1574
+    ]
+  ]
+}

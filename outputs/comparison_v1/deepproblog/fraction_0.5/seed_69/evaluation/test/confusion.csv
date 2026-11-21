@@ -1,0 +1,10 @@
+actual,predicted,count
+player1,player1,1556
+player1,draw,243
+player1,player2,201
+draw,player1,181
+draw,draw,1645
+draw,player2,174
+player2,player1,204
+player2,draw,222
+player2,player2,1574
