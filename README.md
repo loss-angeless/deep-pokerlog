@@ -71,6 +71,8 @@ choose what the command runs:
   `[deepproblog]` or `[baseline, deepproblog]` under `pipeline.models`.
   Choose fractions, epochs and batch size under `training`.
 - `[prepare, train]` prepares the dataset and then trains the selected models.
+- `[evaluate]` loads the saved `best.pt` checkpoints and scores them on the
+  test split without training. See [Evaluation](#evaluation).
 - `[demo]` runs one DeepProbLog prediction with untrained weights using the
   prepared CSVs.
 
@@ -120,7 +122,48 @@ Both use the same pair CSVs and seed. Results go into separate model folders
 under `outputs/comparison_v1/`. Run them one at a time if you want to compare
 training times on the same machine.
 
-## Models
+## Evaluation
+
+Score the six saved checkpoints of `comparison_v1` on the test pairs:
+
+```bash
+python -m deep_pokerlog --config config/evaluate_full.yaml
+```
+
+The stage needs the prepared pair CSVs (run `prepare` first on a new machine)
+and stops with a list of missing files if a checkpoint is absent. It also
+refuses to run if the test CSV differs from the one recorded in the checkpoint.
+The `evaluation` block of the YAML selects the split (`test` by default), the
+fractions to load (default `training.fractions`), the batch size, the number of
+warm-up batches excluded from timing, and whether to save every prediction.
+
+Each model is rebuilt from the configuration stored in its checkpoint and run
+with `eval()` and gradients disabled. For DeepProbLog the suit CNN weights are
+loaded into a new logic model with `ExactEngine` and the test image source.
+Results go to `outputs/<experiment>/<model>/fraction_<f>/seed_<seed>/evaluation/test/`:
+
+| File | What it contains |
+|---|---|
+| `predictions.csv` | `pair_id` (row in the test CSV), both image paths, true and predicted outcome, `p_player1`, `p_draw`, `p_player2`, `correct` |
+| `metrics.json` | Accuracy, macro-F1, per-outcome precision/recall/F1/support and the confusion matrix (rows actual, columns predicted) |
+| `confusion.csv` | `actual,predicted,count` |
+| `timing.json` | Data setup, model loading and inference times kept apart, timed pairs, ms per pair, pairs per second, device |
+
+`outputs/<experiment>/evaluation_test.csv` collects one summary row per run.
+Rerunning one model replaces only that model's rows.
+
+Timing protocol: the distinct test images are decoded into memory before
+timing, so inference excludes disk access. Model loading is timed separately.
+CUDA is synchronized before and after each timed section. Run all models in one
+command on the same machine to compare inference times.
+
+Memory: during DeepProbLog inference ProbLog's SDD compiler briefly reserves up
+to about 7 GB of virtual memory (the working set stays near 1 GB). If Windows
+has less free commit memory, the process stops with
+`calloc failed in new_sdd_manager`. Close other programs, or run the two models
+as separate commands (`pipeline.models: [baseline]`, then `[deepproblog]`); the
+summary CSV keeps the rows of both. Each finished run is saved immediately.
+
 
 Both models use the RGB `CardEncoder` architecture in `models/encoder.py`, with
 independent encoder instances. Inputs always have three channels; no grayscale
@@ -213,7 +256,7 @@ moved or deleted automatically.
 | `src/deep_pokerlog/models/` | Suit classifier and neural baseline |
 | `src/deep_pokerlog/logic/CardGame.pl` | Neural predicates and game rules |
 | `src/deep_pokerlog/training/` | Train both models |
-| `src/deep_pokerlog/evaluation/` | Calculate accuracy, macro-F1, and training time |
+| `src/deep_pokerlog/evaluation/` | Score checkpoints: accuracy, macro-F1, confusion matrices and inference time |
 | `scripts/` | Setup checks and helper scripts |
 | `tests/` | Automated tests |
 | `outputs/` | Saved models, metrics, and plots |
@@ -222,7 +265,7 @@ moved or deleted automatically.
 ## Current Status
 
 **Available:** Dataset preparation, training and validation for both models,
-checkpoint saving, and exact DeepProbLog inference.
+checkpoint saving, exact DeepProbLog inference and test evaluation.
 
 `models/deepproblog.py` wraps the same `SuitClassifier` instance in a softmax
 adapter, registers it as `suit_net` with batching enabled, and loads
@@ -231,7 +274,8 @@ logits. `predict_outcomes(model, dataset, index)` returns a differentiable tenso
 in the shared `OUTCOMES` order; callers control train/eval mode and gradients.
 The adapter moves image batches to the classifier's device.
 
-**Still to build:** Final test evaluation. Integration tests cover all nine
+**Evaluation:** the `evaluate` stage scores saved checkpoints on the test set.
+Integration tests cover all nine
 suit combinations, split source resolution, and gradients through exact
 inference into the real CNN.
 
