@@ -1,4 +1,4 @@
-\begin{frame}{DeepProbLog: perception and reasoning}
+\begin{frame}{DeepProbLog: Calculating the outcome of the game}
 	\footnotesize
 	DeepProbLog extends ProbLog with \textbf{neural predicates}: a neural network maps each input tensor to a softmax distribution over mutually exclusive alternatives, forming an \textbf{annotated disjunction (AD)}~[1]. Logic rules then sum probabilities across possible worlds: $P(q)=\sum_{w\models q}P(w)$.
 	
@@ -12,9 +12,9 @@
 			
 			\vspace{0.4em}
 			\begin{itemize}\setlength{\itemsep}{3.5pt}
-				\item \textbf{Perception:} \texttt{suit\_net} predicts dynamic suit probabilities for each \texttt{tensor(split(id))}.
+				\item \textbf{Perception:} \texttt{suit\_net} predicts dynamic suit probabilities for each image.
 				\item \textbf{Reasoning:} \texttt{beats/2} and \texttt{outcome/3} ground \texttt{play\_game/3} into a propositional formula compiled as an \textbf{SDD}.
-				\item \textbf{Weak Supervision:} SDD evaluates bottom-up ($\times$ at AND, $+$ at OR); gradients flow from $P(\text{outcome})$ to the CNN without card labels.
+				\item \textbf{Weak Supervision:} SDD evaluates bottom-up from the outcome of the game to the CNN results
 			\end{itemize}
 		\end{block}
 		

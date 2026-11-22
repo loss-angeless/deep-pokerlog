@@ -1,37 +1,49 @@
-\begin{frame}{Approach A: CNN and game rules}
-	\begin{center}
-		\scriptsize
-		\resizebox{\textwidth}{!}{%
-			\fbox{\parbox{0.13\textwidth}{\centering Ordered RGB\\images ($128{\times}128$)}}
-			$\longrightarrow$
-			\fbox{\parbox{0.16\textwidth}{\centering Shared \texttt{CardEncoder}\\$32\to64\to128$ + pool}}
-			$\longrightarrow$
-			\fbox{\parbox{0.15\textwidth}{\centering Linear $128\to3$\\+ softmax (\texttt{suit/2})}}
-			$\longrightarrow$
-			\fbox{\parbox{0.16\textwidth}{\centering \texttt{CardGame.pl} rules\\+ \texttt{ExactEngine}}}
-			$\longrightarrow$
-			\fbox{\parbox{0.14\textwidth}{\centering Outcome probs.\\$(P_1, P_{\text{draw}}, P_2)$}}%
-		}
-	\end{center}
-	
-	\footnotesize
-	\begin{itemize}\setlength{\itemsep}{3pt}
-		\item \textbf{Shared suit CNN:} the same \texttt{SuitClassifier} instance
-		processes both cards (\textbf{94,083} params: 93,696 encoder + 387 head);
-		logits follow the order \texttt{[hearts, clubs, spades]}.
-		\item \textbf{Neural--logic boundary:} \texttt{SuitProbabilities} applies
-		softmax before passing distributions to \texttt{suit/2}
-		(\texttt{batching=True}); \texttt{ExactEngine} queries
-		\texttt{play\_game/3} for \texttt{[player1, draw, player2]}.
-		\item \textbf{Weak supervision:} only the labelled game outcome supervises
-		training; gradients update the suit CNN through exact inference.
-	\end{itemize}
-	
-	\begin{block}{Training objective}
-		\centering
-		\footnotesize
-		$\displaystyle \mathcal{L}_{A} = -\frac{1}{B}\sum_{b=1}^{B} \log P(y_b\mid I_{1,b},I_{2,b})$
-		\qquad (mean negative log-probability of the true outcome)
-	\end{block}
-	
+\begin{frame}{Approach A: recognize suits, then apply game rules}
+  \begin{center}
+    \scriptsize
+    \resizebox{\textwidth}{!}{%
+      \fbox{\parbox{0.13\textwidth}{\centering Two RGB card images, one per player}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Shared vision CNN\\same weights per card}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Suit scorer\\three outputs suit logits}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Suit probabilities\\hearts / clubs / spades}}
+      $\longrightarrow$
+      \fbox{\parbox{0.16\textwidth}{\centering Game rules\\exact reasoning}}
+      $\longrightarrow$
+      \fbox{\parbox{0.14\textwidth}{\centering Result probabilities\\player 1 / draw / player 2}}%
+    }
+  \end{center}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+      \begin{block}{How the CNN reads a card}
+        \scriptsize
+        Three stages detect visual patterns: convolution finds shapes,
+        BatchNorm keeps values stable, ReLU enables richer patterns, and
+        max-pooling shrinks the image maps.
+        Adaptive average pooling summarizes the card and
+        a final layer turns them into scores for the three suits.
+
+        \vspace{0.2em}
+        The same CNN and weights read both cards; total: 94,083 parameters.
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{How the game result is computed}
+        \scriptsize
+        Softmax turns suit scores into probabilities. The neural predicate
+        \texttt{suit/2} passes them to the rules in \texttt{CardGame.pl}.
+        \texttt{ExactEngine} checks the possible suit pairs and combines
+        their probabilities into player 1, draw, and player 2 probabilities.
+      \end{block}
+  \end{columns}
+
+  \begin{block}{How it learns}
+    \centering
+    \scriptsize
+    Only the correct game result is provided. The CNN is adjusted to give
+    that result a higher probability; the loss penalizes low probability
+    for the correct result.%forse va inserita la formula
+  \end{block}
 \end{frame}

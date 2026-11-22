@@ -1,40 +1,47 @@
-\begin{frame}{Approach B: neural baseline}
-	\begin{center}
-		\scriptsize
-		\resizebox{\textwidth}{!}{%
-			\fbox{\parbox{0.13\textwidth}{\centering Ordered RGB\\images ($128{\times}128$)}}
-			$\longrightarrow$
-			\fbox{\parbox{0.16\textwidth}{\centering Shared \texttt{CardEncoder}\\applied to each image}}
-			$\longrightarrow$
-			\fbox{\parbox{0.14\textwidth}{\centering Ordered feature pair\\$[\mathbf{h}_1;\mathbf{h}_2]$}}
-			$\longrightarrow$
-			\fbox{\parbox{0.16\textwidth}{\centering Linear $256\to128$\\ReLU + dropout $0.25$}}
-			$\longrightarrow$
-			\fbox{\parbox{0.13\textwidth}{\centering Linear $128\to3$\\outcome logits}}%
-		}
-	\end{center}
-	
-	\footnotesize
-	\begin{itemize}\setlength{\itemsep}{3pt}
-		\item The shared encoder has the same architecture as Approach A:
-		three Conv--BatchNorm--ReLU--MaxPool blocks with channels
-		$32,64,128$, then adaptive average pooling to a 128-feature vector.
-		Its weights are independently initialized and trained.
-		\item Concatenating in player order preserves which image belongs to
-		each player. The baseline predicts the outcome directly; it has no
-		suit-prediction head and does not apply the game rules.
-		\item The network returns raw logits in the order
-		\texttt{[player1, draw, player2]}; training uses cross-entropy on
-		these logits.
-	\end{itemize}
-	
-	\begin{block}{Checked trainable parameter counts}
-		\centering
-		\footnotesize
-		Baseline: \textbf{126,979}
-		\qquad
-		SuitClassifier: \textbf{94,083}
-		\qquad
-		(configured architecture)
-	\end{block}
+\begin{frame}{Approach B: predict the result directly}
+  \begin{center}
+    \scriptsize
+    \resizebox{\textwidth}{!}{%
+      \fbox{\parbox{0.13\textwidth}{\centering Two RGB card images, one per player}}
+      $\longrightarrow$
+      \fbox{\parbox{0.17\textwidth}{\centering Shared vision CNN\\same weights per card}}
+      $\longrightarrow$
+      \fbox{\parbox{0.17\textwidth}{\centering Join the two summaries\\keep player order}}
+      $\longrightarrow$
+      \fbox{\parbox{0.18\textwidth}{\centering Decision network}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Three result scores\\player 1 / draw / player 2}}%
+    }
+  \end{center}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+      \begin{block}{How the CNN reads each card}
+        \scriptsize
+        As in Approach A, three convolution stages find visual patterns but there is no need to score the probability for the DeepProblog file CardGame.pl;
+
+        \vspace{0.2em}
+        One encoder reads both cards. Its weights are separate from Approach A.
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{How the result is predicted}
+        \scriptsize
+        The two value summaries are joined in player order.
+        A layer reduces them; ReLU helps model combinations, and
+        dropout randomly hides 25\% of the values during training to discourage
+        over-reliance. The final layer gives three scores
+        \texttt{[player1, draw, player2]}.
+
+        \vspace{0.2em}
+        Total: 126,979 parameters.
+      \end{block}
+  \end{columns}
+
+  \begin{block}{How it learns}
+    \centering
+    \scriptsize
+    Cross-entropy compares the three scores with the correct result and
+    adjusts the network. The model predicts the outcome directly: no suit
+    labels or game rules are used.
+  \end{block}
 \end{frame}

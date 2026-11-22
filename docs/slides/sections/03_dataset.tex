@@ -1,7 +1,9 @@
 \begin{frame}{Dataset and card pairs}
-	\small
+	\tiny
 	Source: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
 	{Cards Image Dataset -- Classification (Kaggle)}.
+	
+	\small
 	We retain the official train/validation/test image splits and use only
 	Hearts, Clubs and Spades; Diamonds and Jokers are excluded.
 	
@@ -22,31 +24,30 @@
 		
 		\column{0.42\textwidth}
 		\centering
-		\includegraphics[height=1.35cm]{assets/figures/084.jpg}
+		\includegraphics[height=1.35cm]{assets/figures/086.jpg}
 		\hspace{0.5em}
-		\includegraphics[height=1.35cm]{assets/figures/075.jpg}
+		\includegraphics[height=1.35cm]{assets/figures/057.jpg}
 		
 		\vspace{0.3em}
-		\scriptsize Example training pair:\\
-		Six of Clubs vs Eight of Spades $\longrightarrow$ \texttt{player1}
+		\scriptsize Example training pair in CSV:\\
+		train/six of clubs/086.jpg,train/eight of spades/057.jpg,clubs,spades,player1
 	\end{columns}
 	
 	\vspace{0.6em}
 	\begin{columns}[T,onlytextwidth]
 		\column{0.48\textwidth}
-		\begin{block}{Preparation}
+		\begin{block}{From Raw data to CSV}
 			\scriptsize
-			\texttt{dataset.py} checks split disjointness, samples ordered
+			\texttt{dataset.py}: samples ordered
 			image pairs within each split and writes CSV rows with paths,
-			suits and rule-derived outcomes (balanced across classes).
+			suits and rule-derived outcomes.
 		\end{block}
 		\column{0.48\textwidth}
-		\begin{block}{From CSV to model input}
+		\begin{block}{From CSV to Queries}
 			\scriptsize
-			\texttt{images.py} loads RGB cards and resizes them to
-			$128\times128$. \texttt{pairs.py} builds labelled
+			\texttt{pairs.py} builds labelled
 			\texttt{play\_game/3} queries for DeepProbLog, while
-			\texttt{baseline.py} exposes image-tensor pairs.
+			\texttt{data/baseline.py} exposes image-tensor pairs.
 		\end{block}
 	\end{columns}
 \end{frame}

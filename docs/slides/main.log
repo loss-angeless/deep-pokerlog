@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.19)  21 NOV 2026 14:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.19)  22 NOV 2026 12:26
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1112,28 +1112,28 @@ File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 {C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}
 ])
 (sections/03_dataset.tex
-Overfull \hbox (4.29144pt too wide) in paragraph at lines 52--52
+Overfull \hbox (4.29144pt too wide) in paragraph at lines 53--53
  [][] 
  []
 
-<assets/figures/084.jpg, id=33, 224.84pt x 224.84pt>
-File: assets/figures/084.jpg Graphic file (type jpg)
-<use assets/figures/084.jpg>
-Package pdftex.def Info: assets/figures/084.jpg  used on input line 52.
+<assets/figures/086.jpg, id=33, 224.84pt x 224.84pt>
+File: assets/figures/086.jpg Graphic file (type jpg)
+<use assets/figures/086.jpg>
+Package pdftex.def Info: assets/figures/086.jpg  used on input line 53.
 (pdftex.def)             Requested size: 38.41098pt x 38.41139pt.
-<assets/figures/075.jpg, id=34, 224.84pt x 224.84pt>
-File: assets/figures/075.jpg Graphic file (type jpg)
-<use assets/figures/075.jpg>
-Package pdftex.def Info: assets/figures/075.jpg  used on input line 52.
+<assets/figures/057.jpg, id=34, 224.84pt x 224.84pt>
+File: assets/figures/057.jpg Graphic file (type jpg)
+<use assets/figures/057.jpg>
+Package pdftex.def Info: assets/figures/057.jpg  used on input line 53.
 (pdftex.def)             Requested size: 38.41098pt x 38.41139pt.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 52.
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <8> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 52.
 [3
 
- <./assets/figures/084.jpg> <./assets/figures/075.jpg>])
+ <./assets/figures/086.jpg> <./assets/figures/057.jpg>])
 (sections/04_deepproblog_theory.tex
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <8> on input line 67.
+LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <8> not available
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 67.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <8> not available
 (Font)              Font shape `T1/lmss/bx/n' tried instead on input line 67.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <6> not available
@@ -1146,8 +1146,8 @@ LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <5> not available
 Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}{C:/
 Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]) (
 sections/05_neurosymbolic_model.tex
-LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <9> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 37.
+Overfull \vbox (3.63245pt too high) detected at line 51
+ []
 
 [5
 
@@ -1168,7 +1168,7 @@ LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <7> not available
 
 ])
 (sections/08_learning.tex
-<assets/figures/learning_100.png, id=75, 1355.0625pt x 677.53125pt>
+<assets/figures/learning_100.png, id=74, 1355.0625pt x 677.53125pt>
 File: assets/figures/learning_100.png Graphic file (type png)
 <use assets/figures/learning_100.png>
 Package pdftex.def Info: assets/figures/learning_100.png  used on input line 14
@@ -1205,38 +1205,37 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23301 strings out of 467871
- 450743 string characters out of 5418375
- 843289 words of memory out of 5000000
- 51605 multiletter control sequences out of 15000+600000
+ 23296 strings out of 467871
+ 450575 string characters out of 5418375
+ 842289 words of memory out of 5000000
+ 51600 multiletter control sequences out of 15000+600000
  738841 words of font info for 116 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  128i,26n,123p,397b,1184s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pf
 b><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi6.pfb
 ><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb>
-<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi9.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss12.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss8.pfb><C
-:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss9.pfb><C:
-/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmssbx10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso8.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso9.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy6.pfb><C
-:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C:
-/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/
-Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy9.pfb><C:/U
-sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/U
-sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/U
-sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt8.pfb><C:/Us
-ers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt9.pfb><C:/Use
-rs/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam
-10.pfb>
-Output written on main.pdf (12 pages, 450089 bytes).
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss10.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss12.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss8.pfb><
+C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss9.pfb><C
+:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmssbx10.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso8.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso9.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy6.pfb><
+C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C
+:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:
+/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy9.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt8.pfb><C:/U
+sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt9.pfb><C:/Us
+ers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msa
+m10.pfb>
+Output written on main.pdf (12 pages, 449224 bytes).
 PDF statistics:
- 207 PDF objects out of 1000 (max. 8388607)
+ 202 PDF objects out of 1000 (max. 8388607)
  25 named destinations out of 1000 (max. 500000)
  58 words of extra memory for PDF output out of 10000 (max. 10000000)
 
