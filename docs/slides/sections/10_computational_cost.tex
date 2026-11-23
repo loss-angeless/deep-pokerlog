@@ -1,25 +1,17 @@
 \begin{frame}{Computational cost}
   \centering
-  \small
-  \begin{tabular}{lrrr}
-    \toprule
-    Training pairs & CNN baseline & DeepProbLog & DeepProbLog / baseline\\
-    \midrule
-    6,000 (20\%) & 9 min 46 s & 1 h 38 min & 10.0$\times$\\
-    15,000 (50\%) & 17 min 38 s & 3 h 08 min & 10.7$\times$\\
-    30,000 (100\%) & 31 min 05 s & 5 h 59 min & 11.6$\times$\\
-    \bottomrule
-  \end{tabular}
+  \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]
+    {assets/figures/computational_cost.pdf}
 
-  \vspace{0.8em}
-  \begin{itemize}
-    \item Times include all 20 epochs of training and validation on the
-    NVIDIA GeForce RTX 5060 Laptop GPU.
-    \item Exact logical inference contributes to DeepProbLog's training cost.
-    \item Comparable held-out inference time per pair was not recorded.
-  \end{itemize}
+  \vspace{0.4em}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \centering \textbf{Training:} DeepProbLog \textbf{10--12$\times$} slower
+    \column{0.48\textwidth}
+      \centering \textbf{Inference:} DeepProbLog $\approx$ \textbf{72$\times$} slower
+  \end{columns}
 
-  \centering
-  \scriptsize Training times are specific to this hardware, software stack
-  and single seed; they do not measure inference latency.
+  \vfill
+  \scriptsize Training: RTX 5060 Laptop. Inference: RTX 2060, batch 32,
+  model loading and warm-up excluded.
 \end{frame}
