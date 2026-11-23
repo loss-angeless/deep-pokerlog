@@ -6,3 +6,5 @@ pytest
 kagglehub
 pandas
 tqdm
+scipy
+matplotlib
