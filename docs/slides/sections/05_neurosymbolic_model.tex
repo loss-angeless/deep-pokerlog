@@ -10,7 +10,7 @@
       $\longrightarrow$
       \fbox{\parbox{0.15\textwidth}{\centering Suit probabilities\\hearts / clubs / spades}}
       $\longrightarrow$
-      \fbox{\parbox{0.16\textwidth}{\centering Game rules\\exact reasoning}}
+      \fbox{\parbox{0.16\textwidth}{\centering \texttt{CardGame.py}+\\Exact Engine}}
       $\longrightarrow$
       \fbox{\parbox{0.14\textwidth}{\centering Result probabilities\\player 1 / draw / player 2}}%
     }
@@ -22,28 +22,30 @@
         \scriptsize
         Three stages detect visual patterns: convolution finds shapes,
         BatchNorm keeps values stable, ReLU enables richer patterns, and
-        max-pooling shrinks the image maps.
-        Adaptive average pooling summarizes the card and
-        a final layer turns them into scores for the three suits.
+        max-pooling shrinks the maps. Adaptive pooling summarizes the card;
+        a linear layer turns it into three suit scores.
 
         \vspace{0.2em}
-        The same CNN and weights read both cards; total: 94,083 parameters.
+        Implemented by \texttt{SuitClassifier}; the same instance and weights
+        read both cards. Total: 94,083 trainable parameters.
       \end{block}
     \column{0.47\textwidth}
       \begin{block}{How the game result is computed}
         \scriptsize
         Softmax turns suit scores into probabilities. The neural predicate
         \texttt{suit/2} passes them to the rules in \texttt{CardGame.pl}.
-        \texttt{ExactEngine} checks the possible suit pairs and combines
-        their probabilities into player 1, draw, and player 2 probabilities.
+        \texttt{ExactEngine} sums the probabilities of all suit combinations
+        that produce each of the three outcomes.
       \end{block}
   \end{columns}
 
   \begin{block}{How it learns}
     \centering
-    \scriptsize
-    Only the correct game result is provided. The CNN is adjusted to give
-    that result a higher probability; the loss penalizes low probability
-    for the correct result.%forse va inserita la formula
+    \tiny
+    Training uses only the correct game outcome. In \texttt{train\_deepproblog.py}:
+    $\displaystyle
+      \mathcal{L}_{A}
+      =-\frac{1}{B}\sum_{b=1}^{B}
+      \log P(y_b\mid I_{1,b},I_{2,b})$
   \end{block}
 \end{frame}
