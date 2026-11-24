@@ -166,7 +166,7 @@ The analysis generates nine plots in `outputs/comparison_v1/results/plots/`:
 
 When `analysis.slide_figures_dir` is set (as in `config/analyze.yaml`), the same stage also writes compact PDF figures for the presentation to that folder, by default `docs/slides/assets/figures/`. They are built from the saved training histories and test evaluations:
 
-- `learning_curves.pdf`: train and validation accuracy per epoch at 100% training data
+- `learning_curves.pdf`: train and validation accuracy per epoch for each model and training fraction
 - `accuracy_by_fraction.pdf`: test accuracy against the number of training pairs
 - `computational_cost.pdf`: training time and test inference time per pair
 - `confusion_matrices.pdf`: row-normalized test confusion matrices at 20% and 100%
