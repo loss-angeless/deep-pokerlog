@@ -1,28 +1,28 @@
 \begin{frame}{Conclusions and limitations}
-  \begin{block}{What this experiment found}
+  \begin{block}{Findings}
     \begin{itemize}
-      \item On this split and seed, DeepProbLog was more accurate with
-      20\% of the training pairs; the baseline led at 50\% and 100\%.
-      \item The baseline trained substantially faster; at 100\% data,
-      DeepProbLog took about 11.6 times as long, including validation.
+      \item Little data (20\%): \textbf{DeepProbLog} is more accurate
+      \item More data (50--100\%): \textbf{baseline} is more accurate
+      \item DeepProbLog costs 10--12$\times$ in training,
+      $\approx$72$\times$ in inference
     \end{itemize}
   \end{block}
 
-  \begin{itemize}
-    \item Evidence is limited to one seed. Validation and test each contain
-    6,000 pairs but reuse only 195 distinct card images.
-    \item The 100\% DeepProbLog run is sensitive to BatchNorm statistics:
-    a diagnostic using pair-batch statistics changed validation accuracy
-    by 15.23 points on a 3,000-pair sample. Test scores use standard
-    evaluation mode.
-    \item Next: test GroupNorm with the same data and seed; add repeated
-    seeds, test confusion matrices and held-out inference timings.
-  \end{itemize}
+  \begin{block}{Limits}
+    \begin{itemize}
+      \item One seed; 195 distinct card images in validation and test
+      \item DeepProbLog at 100\% is sensitive to BatchNorm statistics
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Next step}
+    GroupNorm instead of BatchNorm; repeat with more seeds.
+  \end{block}
 
   \vfill
-  \scriptsize DeepProbLog: R. Manhaeve et al., NeurIPS 2018.
+  \tiny DeepProbLog: R. Manhaeve et al., NeurIPS 2018.
   Dataset: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
   {Cards Image Dataset -- Classification (Kaggle)}.
-  Repository: \href{https://github.com/Loss-angeless/deep-pokerlog}
+  Code: \href{https://github.com/Loss-angeless/deep-pokerlog}
   {\texttt{Loss-angeless/deep-pokerlog}}.
 \end{frame}

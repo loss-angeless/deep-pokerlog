@@ -38,6 +38,9 @@ training:
 deepproblog:
   inference: exact
 
+analysis:
+  slide_figures_dir: docs/slides/assets/figures
+
 outputs:
   dir: outputs
   experiment_name: comparison_v1

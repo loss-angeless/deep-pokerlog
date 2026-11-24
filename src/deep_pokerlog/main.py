@@ -63,6 +63,20 @@ def run_analysis(config):
     for name, path in plots.items():
         print(f"{name}: {path}")
 
+    slides_dir = config.get("analysis", {}).get("slide_figures_dir")
+    if slides_dir:
+        from deep_pokerlog.analysis.slide_figures import export_slide_figures
+
+        figures = export_slide_figures(
+            output_dir,
+            PROJECT_ROOT / slides_dir,
+            fractions=config["training"]["fractions"],
+            seed=config["project"]["seed"],
+        )
+        print("\n=== SLIDE FIGURES ===")
+        for name, path in figures.items():
+            print(f"{name}: {path}")
+
 def main(config=None) -> None:
     if config is None:
         config = load_config()
