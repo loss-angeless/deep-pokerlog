@@ -1,9 +1,27 @@
-\begin{frame}{Performance with less training data}
-  \pending{Add test accuracy and macro-F1 at 20\%, 50\% and 100\% training data:
-  two panels showing both systems.}
+\begin{frame}{Test performance with less training data}
+  \centering
+  \small
+  \begin{tabular}{llrr}
+    \toprule
+    Training pairs & Model & Test accuracy & Test macro-F1\\
+    \midrule
+    6,000 (20\%) & CNN baseline & 63.92\% & 63.14\%\\
+    6,000 (20\%) & DeepProbLog & \textbf{76.77\%} & \textbf{76.76\%}\\
+    15,000 (50\%) & CNN baseline & \textbf{90.35\%} & \textbf{90.35\%}\\
+    15,000 (50\%) & DeepProbLog & 79.57\% & 79.56\%\\
+    30,000 (100\%) & CNN baseline & \textbf{92.42\%} & \textbf{92.42\%}\\
+    30,000 (100\%) & DeepProbLog & 73.37\% & 73.36\%\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.7em}
   \begin{itemize}
-    \item Identify the experiments, seeds and any result aggregation.
-    \item Show variation only if experiments were repeated.
-    \item Discuss how the gap between systems changes with training data size.
+    \item At 20\%, DeepProbLog leads by \textbf{12.85 percentage points}.
+    \item The baseline leads by 10.78 points at 50\% and 19.05 points at 100\%.
+    \item Both metrics are from the same 6,000 held-out pairs; seed 69 only.
   \end{itemize}
+
+  \centering
+  \scriptsize Results are single-run scores, not averages or estimates
+  of variation across seeds.
 \end{frame}

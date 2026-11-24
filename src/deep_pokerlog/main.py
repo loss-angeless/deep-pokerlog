@@ -38,6 +38,30 @@ def run_demo(config):
     ))
     print(f"Device: {device}. Demo uses untrained models.")
 
+def run_analysis(config):
+    from deep_pokerlog.analysis.comparison import run_comparison
+    from deep_pokerlog.analysis.visualization import generate_comparison_plots
+
+    outputs = config["outputs"]
+    output_dir = Path(outputs["dir"]) / outputs["experiment_name"]
+
+    print(f"Analyzing saved experiments in: {output_dir}")
+
+    results = run_comparison(output_dir)
+    plots = generate_comparison_plots(output_dir)
+
+    print("\n=== ANALYSIS COMPLETED ===")
+    print(f"Results directory: {results['output_dir']}")
+
+    print("\n=== AGGREGATED RESULTS ===")
+    print(results["aggregated"].to_string(index=False))
+
+    print("\n=== STATISTICAL ANALYSIS ===")
+    print(results["statistics"].to_string(index=False))
+
+    print("\n=== GENERATED PLOTS ===")
+    for name, path in plots.items():
+        print(f"{name}: {path}")
 
 def main(config=None) -> None:
     if config is None:
@@ -45,13 +69,13 @@ def main(config=None) -> None:
     pipeline = config.get("pipeline", {})
     # Configurations from before stage selection keep their original entry point.
     stages = pipeline.get("stages", ["prepare", "demo"])
-    supported = ("prepare", "train", "demo")
+    supported = ("prepare", "train", "evaluate", "demo", "analyze")
     if (not isinstance(stages, list) or not stages
             or any(stage not in supported for stage in stages)
             or len(set(stages)) != len(stages)):
         raise ValueError(f"pipeline.stages must list distinct stages from {supported}")
     models = pipeline.get("models")
-    if "train" in stages and (
+    if ("train" in stages or "evaluate" in stages) and (
         not isinstance(models, list) or not models
         or any(model not in ("baseline", "deepproblog") for model in models)
         or len(set(models)) != len(models)
@@ -75,8 +99,14 @@ def main(config=None) -> None:
                     from deep_pokerlog.training.train_deepproblog import train_deepproblog
 
                     train_deepproblog(config, device)
+        elif stage == "evaluate":
+            from deep_pokerlog.evaluation.evaluate import evaluate
+
+            evaluate(config, resolve_device(config), models)
         elif stage == "demo":
             run_demo(config)
+        elif stage == "analyze":
+            run_analysis(config)
 
 
 def cli() -> None:

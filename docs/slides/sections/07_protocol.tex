@@ -1,16 +1,36 @@
 \begin{frame}{Experimental setup}
-  \begin{center}
-    \begin{tabular}{lccc}
-      \toprule
-      System & 20\% train & 50\% train & 100\% train\\
-      \midrule
-      DeepProbLog & A20 & A50 & A100\\
-      Baseline & B20 & B50 & B100\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \small Planned setup: same examples per fraction, fixed validation and test
-  sets, fresh initialization for each experiment and outcome labels only.
-  \pending{Confirm the actual setup. Add seed, epochs, checkpoint selection,
-  hardware, accuracy, macro-F1 and timing definitions.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \centering
+      \begin{tabular}{lrrr}
+        \toprule
+        Training fraction & 20\% & 50\% & 100\%\\
+        \midrule
+        Train pairs & 6,000 & 15,000 & 30,000\\
+        Validation pairs & 6,000 & 6,000 & 6,000\\
+        Test pairs & 6,000 & 6,000 & 6,000\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.5em}
+      \small The two models use the same CSV splits and training rows
+      for each fraction; training subsets preserve outcome proportions.
+    \column{0.44\textwidth}
+      \begin{block}{Run settings}
+        \small
+        Seed: 69 (one run per setting)\\
+        20 epochs; batch size: 32 pairs\\
+        Adam, learning rate $10^{-3}$\\
+        Fresh initialization per fraction\\
+        Select lowest validation loss
+      \end{block}
+      \scriptsize Both trained with game-outcome labels only.
+      Device: NVIDIA GeForce RTX 5060 Laptop GPU (CUDA 12.8).
+  \end{columns}
+
+  \vspace{0.4em}
+  \centering
+  \scriptsize Metrics are pair-level accuracy and macro-F1 over the three
+  outcomes. The held-out test set was scored using the selected checkpoint.
+  No repeated-seed uncertainty is available.
 \end{frame}

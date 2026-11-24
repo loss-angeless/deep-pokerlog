@@ -1,10 +1,53 @@
 \begin{frame}{Dataset and card pairs}
-  \begin{itemize}
-    \item Cards Image Dataset -- Classification, Kaggle.
-    \item Keep Hearts, Clubs and Spades; remove Diamonds and Jokers.
-    \item Split images before creating pairs.
-    \item Label pair outcomes using the game rules.
-  \end{itemize}
-  \pending{Add actual image and pair counts for each split, sample cards
-  and a dataset reference.}
+	\tiny
+	Source: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
+	{Cards Image Dataset -- Classification (Kaggle)}.
+	
+	\small
+	We retain the official train/validation/test image splits and use only
+	Hearts, Clubs and Spades; Diamonds and Jokers are excluded.
+	
+	\vspace{0.5em}
+	\begin{columns}[c,onlytextwidth]
+		\column{0.55\textwidth}
+		\centering
+		\footnotesize
+		\begin{tabular}{lrrr}
+			\toprule
+			Split & Source images & Usable cards & Pair rows\\
+			\midrule
+			Train & 7,624 & 5,682 & 30,000\\
+			Validation & 265 & 195 & 6,000\\
+			Test & 265 & 195 & 6,000\\
+			\bottomrule
+		\end{tabular}
+		
+		\column{0.42\textwidth}
+		\centering
+		\includegraphics[height=1.35cm]{assets/figures/086.jpg}
+		\hspace{0.5em}
+		\includegraphics[height=1.35cm]{assets/figures/057.jpg}
+		
+		\vspace{0.3em}
+		\scriptsize Example training pair in CSV:\\
+		train/six of clubs/086.jpg,train/eight of spades/057.jpg,clubs,spades,player1
+	\end{columns}
+	
+	\vspace{0.6em}
+	\begin{columns}[T,onlytextwidth]
+		\column{0.48\textwidth}
+		\begin{block}{From Raw data to CSV}
+			\scriptsize
+			\texttt{dataset.py}: samples ordered
+			image pairs within each split and writes CSV rows with paths,
+			suits and rule-derived outcomes.
+		\end{block}
+		\column{0.48\textwidth}
+		\begin{block}{From CSV to Queries}
+			\scriptsize
+			\texttt{pairs.py} builds labelled
+			\texttt{play\_game/3} queries for DeepProbLog, while
+			\texttt{data/baseline.py} exposes image-tensor pairs.
+		\end{block}
+	\end{columns}
 \end{frame}

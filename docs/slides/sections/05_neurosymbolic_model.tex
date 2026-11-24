@@ -1,13 +1,51 @@
-\begin{frame}{Approach A: CNN and game rules}
+\begin{frame}{Approach A: recognize suits, then apply game rules}
   \begin{center}
-    Images $\longrightarrow$ SuitClassifier $\longrightarrow$ softmax\\[0.8em]
-    $\longrightarrow$ \texttt{suit/2} $\longrightarrow$ rules
-    $\longrightarrow$ \texttt{play\_game/3}
+    \scriptsize
+    \resizebox{\textwidth}{!}{%
+      \fbox{\parbox{0.13\textwidth}{\centering Two RGB card images, one per player}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Shared vision CNN\\same weights per card}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Suit scorer\\three outputs suit logits}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Suit probabilities\\hearts / clubs / spades}}
+      $\longrightarrow$
+      \fbox{\parbox{0.16\textwidth}{\centering \texttt{CardGame.py}+\\Exact Engine}}
+      $\longrightarrow$
+      \fbox{\parbox{0.14\textwidth}{\centering Result probabilities\\player 1 / draw / player 2}}%
+    }
   \end{center}
-  \begin{itemize}
-    \item The same CNN processes both cards, with shared weights.
-    \item Suit order: Hearts, Clubs, Spades; inference with ExactEngine.
-  \end{itemize}
-  \[\mathcal{L}_{A}=-\log P(y_{\mathrm{true}}\mid I_1,I_2)\]
-  \pending{Improve the diagram and describe the training method actually implemented.}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+      \begin{block}{How the CNN reads a card}
+        \scriptsize
+        Three stages detect visual patterns: convolution finds shapes,
+        BatchNorm keeps values stable, ReLU enables richer patterns, and
+        max-pooling shrinks the maps. Adaptive pooling summarizes the card;
+        a linear layer turns it into three suit scores.
+
+        \vspace{0.2em}
+        Implemented by \texttt{SuitClassifier}; the same instance and weights
+        read both cards. Total: 94,083 trainable parameters.
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{How the game result is computed}
+        \scriptsize
+        Softmax turns suit scores into probabilities. The neural predicate
+        \texttt{suit/2} passes them to the rules in \texttt{CardGame.pl}.
+        \texttt{ExactEngine} sums the probabilities of all suit combinations
+        that produce each of the three outcomes.
+      \end{block}
+  \end{columns}
+
+  \begin{block}{How it learns}
+    \centering
+    \tiny
+    Training uses only the correct game outcome. In \texttt{train\_deepproblog.py}:
+    $\displaystyle
+      \mathcal{L}_{A}
+      =-\frac{1}{B}\sum_{b=1}^{B}
+      \log P(y_b\mid I_{1,b},I_{2,b})$
+  \end{block}
 \end{frame}

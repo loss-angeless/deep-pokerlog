@@ -1,9 +1,28 @@
-\begin{frame}{Conclusions and limits}
-  \pending{Write three conclusions supported by results: the effect of training
-  data size, performance versus cost, and limits of the evidence.}
+\begin{frame}{Conclusions and limitations}
+  \begin{block}{What this experiment found}
+    \begin{itemize}
+      \item On this split and seed, DeepProbLog was more accurate with
+      20\% of the training pairs; the baseline led at 50\% and 100\%.
+      \item The baseline trained substantially faster; at 100\% data,
+      DeepProbLog took about 11.6 times as long, including validation.
+    \end{itemize}
+  \end{block}
+
   \begin{itemize}
-    \item Answer the research question.
-    \item Suggest one realistic next step.
-    \item Add key references and the repository link.
+    \item Evidence is limited to one seed. Validation and test each contain
+    6,000 pairs but reuse only 195 distinct card images.
+    \item The 100\% DeepProbLog run is sensitive to BatchNorm statistics:
+    a diagnostic using pair-batch statistics changed validation accuracy
+    by 15.23 points on a 3,000-pair sample. Test scores use standard
+    evaluation mode.
+    \item Next: test GroupNorm with the same data and seed; add repeated
+    seeds, test confusion matrices and held-out inference timings.
   \end{itemize}
+
+  \vfill
+  \scriptsize DeepProbLog: R. Manhaeve et al., NeurIPS 2018.
+  Dataset: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
+  {Cards Image Dataset -- Classification (Kaggle)}.
+  Repository: \href{https://github.com/Loss-angeless/deep-pokerlog}
+  {\texttt{Loss-angeless/deep-pokerlog}}.
 \end{frame}

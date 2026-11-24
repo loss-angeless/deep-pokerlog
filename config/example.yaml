@@ -32,7 +32,7 @@ model:                                # Model and hardware settings
     hidden_size: 128                  # Hidden layer width
 
 pipeline:                             # Choose what to run
-  stages: [train]                     # Options: prepare, train, demo
+  stages: [train]                     # Options: prepare, train, evaluate, demo
   models: [deepproblog]               # Baseline, DeepProbLog, or both
   # Model names: baseline, deepproblog.
 
@@ -44,6 +44,13 @@ training:                             # Training run settings
   learning_rate: 0.001               # Adam update step size
   optimizer: "adam"                  # Supported optimizer: Adam
   cpu_threads: 4                      # PyTorch CPU threads
+
+evaluation:                           # Score saved checkpoints
+  split: "test"                      # Split to score: test, valid or train
+  fractions: [0.2]                    # Checkpoints to load; defaults to training.fractions
+  batch_size: 32                      # Pairs per inference batch
+  warmup_batches: 1                   # Predicted but excluded from timing
+  save_predictions: true              # Write predictions.csv for every run
 
 deepproblog:                          # Logic engine settings
   inference: "exact"                 # Exact probabilities from rules

@@ -1,9 +1,14 @@
-\begin{frame}{Learning and validation}
-  \pending{Add two panels of training/validation curves, one for each system.
-  State the training fraction, seed and selected checkpoint epoch.}
-  \begin{itemize}
-    \item Describe learning progress and possible overfitting from the curves.
-    \item Explain the loss definitions and how losses are averaged.
-    \item Do not rank the systems by loss values alone.
-  \end{itemize}
+\begin{frame}{Learning and validation (100\% training data)}
+  \centering
+  \includegraphics[width=\textwidth,height=0.69\textheight,keepaspectratio]
+    {assets/figures/learning_100.png}
+
+  \vspace{0.2em}
+  \scriptsize
+  The dashed line marks the minimum-validation-loss checkpoint
+  (baseline: epoch 13; DeepProbLog: epoch 15). DeepProbLog's training
+  accuracy rose from 86.64\% to 90.33\% between epochs 15 and 20, while
+  validation accuracy fell from 71.33\% to 47.78\%. The loss panels use
+  separate scales and different objectives; compare curves within each panel,
+  not loss magnitudes across models.
 \end{frame}

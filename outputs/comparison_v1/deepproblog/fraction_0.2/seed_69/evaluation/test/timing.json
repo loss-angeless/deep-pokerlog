@@ -1,0 +1,36 @@
+{
+  "model": "deepproblog",
+  "fraction": 0.2,
+  "seed": 69,
+  "split": "test",
+  "checkpoint": "outputs/comparison_v1/deepproblog/fraction_0.2/seed_69/best.pt",
+  "checkpoint_epoch": 18,
+  "checkpoint_valid_loss": 0.645933852036794,
+  "csv_sha256": "267cb6edb60e314114e3caf1b53e346a5234f602a29b0882297b5252a797b02d",
+  "outcomes": [
+    "player1",
+    "draw",
+    "player2"
+  ],
+  "evaluated_at_utc": "2026-11-21T14:30:29.984772+00:00",
+  "runtime": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+    "cpu_threads": 4,
+    "python": "3.11.18",
+    "torch": "2.9.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "cuda": "12.8",
+    "deepproblog": "2.1.0"
+  },
+  "device": "cuda",
+  "batch_size": 32,
+  "data_setup_seconds": 5.11303890007548,
+  "model_load_seconds": 0.0691330999834463,
+  "warmup_batches": 1,
+  "timed_pairs": 5968,
+  "inference_seconds": 279.45199029997457,
+  "ms_per_pair": 46.825065398789306,
+  "pairs_per_second": 21.35608336012822,
+  "notes": "Images are decoded into memory during data setup, so inference excludes disk access. model_load_seconds covers building the network, loading weights and, for DeepProbLog, the logic program. Warm-up batches are predicted but not timed."
+}

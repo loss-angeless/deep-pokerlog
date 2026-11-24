@@ -1,9 +1,25 @@
 \begin{frame}{Computational cost}
-  \pending{Add separate charts for training time per fraction and
-  inference time per pair or throughput.}
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Training pairs & CNN baseline & DeepProbLog & DeepProbLog / baseline\\
+    \midrule
+    6,000 (20\%) & 9 min 46 s & 1 h 38 min & 10.0$\times$\\
+    15,000 (50\%) & 17 min 38 s & 3 h 08 min & 10.7$\times$\\
+    30,000 (100\%) & 31 min 05 s & 5 h 59 min & 11.6$\times$\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
   \begin{itemize}
-    \item State units, hardware, batch size and what the timing includes.
-    \item Measure model loading separately from inference.
-    \item Compare cost and performance based on actual results.
+    \item Times include all 20 epochs of training and validation on the
+    NVIDIA GeForce RTX 5060 Laptop GPU.
+    \item Exact logical inference contributes to DeepProbLog's training cost.
+    \item Comparable held-out inference time per pair was not recorded.
   \end{itemize}
+
+  \centering
+  \scriptsize Training times are specific to this hardware, software stack
+  and single seed; they do not measure inference latency.
 \end{frame}

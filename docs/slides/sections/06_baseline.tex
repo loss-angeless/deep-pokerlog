@@ -1,10 +1,47 @@
-\begin{frame}{Approach B: neural baseline}
-  \begin{itemize}
-    \item The same encoder processes both images within the baseline.
-    \item Join the two feature vectors in player order.
-    \item A classifier directly outputs logits for the three outcomes.
-    \item Cross-entropy on logits; no explicit game rules.
-    \item Both systems use the same encoder architecture, with independent weights.
-  \end{itemize}
-  \pending{Add an architecture diagram and a checked parameter count.}
+\begin{frame}{Approach B: predict the result directly}
+  \begin{center}
+    \scriptsize
+    \resizebox{\textwidth}{!}{%
+      \fbox{\parbox{0.13\textwidth}{\centering Two RGB card images, one per player}}
+      $\longrightarrow$
+      \fbox{\parbox{0.17\textwidth}{\centering Shared vision CNN\\same weights per card}}
+      $\longrightarrow$
+      \fbox{\parbox{0.17\textwidth}{\centering Join the two summaries\\keep player order}}
+      $\longrightarrow$
+      \fbox{\parbox{0.18\textwidth}{\centering \texttt{BaselineNet.forward()}\\decision network}}
+      $\longrightarrow$
+      \fbox{\parbox{0.15\textwidth}{\centering Three result scores\\player 1 / draw / player 2}}%
+    }
+  \end{center}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+      \begin{block}{How the CNN reads each card}
+        \scriptsize
+        \texttt{CardEncoder} uses the same three convolution stages as
+        Approach A: It does not predict suits or use \texttt{CardGame.pl}.
+
+        \vspace{0.2em}
+        \texttt{BaselineNet} uses one encoder instance to read both cards.
+        Its weights are separate from the DeepProbLog SuitClassifier.
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{How the result is predicted}
+        \scriptsize
+        \texttt{BaselineNet.forward()} joins the summaries in player order in a output layer.
+        The three raw logits have order \texttt{[player1, draw, player2]}.
+        No suit score and no softmax are produced in the baseline.
+
+        \vspace{0.2em}
+        Total: 126,979 parameters.
+      \end{block}
+  \end{columns}
+
+  \begin{block}{How it learns}
+    \centering
+    \scriptsize
+    Cross-entropy compares the three scores with the correct result and
+    adjusts the network. The model predicts the outcome directly: no suit
+    labels or game rules are used.
+  \end{block}
 \end{frame}

@@ -1,10 +1,67 @@
-\begin{frame}{DeepProbLog: perception and reasoning}
-  \begin{itemize}
-    \item A neural predicate maps each image to a distribution over suits.
-    \item Rules combine these distributions to infer the outcome.
-    \item Exact inference combines the probabilities of valid explanations.
-    \item Gradients flow from outcome probability to the neural parameters.
-  \end{itemize}
-  \pending{Add a small numerical example, clearly marked as an illustration,
-  and a checked theory reference.}
+\begin{frame}{DeepProbLog: Calculating the outcome of the game}
+	\footnotesize
+	DeepProbLog extends ProbLog with \textbf{neural predicates}: a neural network maps each input tensor to a softmax distribution over mutually exclusive alternatives, forming an \textbf{annotated disjunction (AD)}~[1]. Logic rules then sum probabilities across possible worlds: $P(q)=\sum_{w\models q}P(w)$.
+	
+	\vspace{0.3em}
+	\begin{columns}[T,onlytextwidth]
+		\column{0.46\textwidth}
+		\begin{block}{In this project: \texttt{CardGame.pl}}
+			\scriptsize
+			\texttt{nn(suit\_net,[X],Y,}\\
+			\texttt{\quad[hearts,clubs,spades]) :: suit(X,Y).}
+			
+			\vspace{0.4em}
+			\begin{itemize}\setlength{\itemsep}{3.5pt}
+				\item \textbf{Perception:} \texttt{suit\_net} predicts dynamic suit probabilities for each image.
+				\item \textbf{Reasoning:} \texttt{beats/2} and \texttt{outcome/3} ground \texttt{play\_game/3} into a propositional formula compiled as an \textbf{SDD}.
+				\item \textbf{Weak Supervision:} SDD evaluates bottom-up from the outcome of the game to the CNN results
+			\end{itemize}
+		\end{block}
+		
+		\column{0.51\textwidth}
+		\begin{block}{Illustrative example}
+			\scriptsize
+			
+			\vspace{0.2em}
+			\textbf{1. Possible worlds (AND $= \times$):}\\[0.15em]
+			\hfill
+			\setlength{\tabcolsep}{4pt}
+			\renewcommand{\arraystretch}{1.0}
+			\begin{tabular}{c|ccc}
+				\textbf{C1 \textbackslash{} C2} & $\textcolor{red!75!black}{\heartsuit}$ \textbf{(0.1)} & $\clubsuit$ \textbf{(0.6)} & $\spadesuit$ \textbf{(0.3)} \\
+				\hline
+				$\textcolor{red!75!black}{\heartsuit}$ \textbf{(0.7)} & \textcolor{gray!80!black}{0.07} & \textcolor{blue!75!black}{\textbf{0.42}} & \textcolor{red!75!black}{0.21} \\
+				$\clubsuit$ \textbf{(0.2)} & \textcolor{red!75!black}{0.02} & \textcolor{gray!80!black}{0.12} & \textcolor{blue!75!black}{\textbf{0.06}} \\
+				$\spadesuit$ \textbf{(0.1)} & \textcolor{blue!75!black}{\textbf{0.01}} & \textcolor{red!75!black}{0.06} & \textcolor{gray!80!black}{0.03} \\
+			\end{tabular}
+			\hfill\null
+			
+			\vspace{0.25em}
+			\textbf{2. SDD evaluation for \textcolor{blue!75!black}{Player 1} (OR $= +$):}\\[0.15em]
+			\begin{columns}[c,onlytextwidth]
+				\column{0.63\textwidth}
+				\resizebox{\linewidth}{!}{%
+					\begin{tabular}{@{}c@{}}
+						\fcolorbox{blue!75!black}{blue!10}{\textbf{OR ($+$)}} \\
+						$\swarrow \qquad\quad \downarrow \qquad\quad \searrow$ \\
+						\begin{tabular}{@{}c@{\;}c@{\;}c@{}}
+							\fcolorbox{black!65}{gray!12}{\textbf{AND ($\times$)}} &
+							\fcolorbox{black!65}{gray!12}{\textbf{AND ($\times$)}} &
+							\fcolorbox{black!65}{gray!12}{\textbf{AND ($\times$)}} \\[0.1em]
+							$(\textcolor{red!75!black}{\heartsuit},\clubsuit): 0.7\!\cdot\!0.6$ &
+							$(\clubsuit,\spadesuit): 0.2\!\cdot\!0.3$ &
+							$(\spadesuit,\textcolor{red!75!black}{\heartsuit}): 0.1\!\cdot\!0.1$
+						\end{tabular}
+					\end{tabular}%
+				}
+				\column{0.37\textwidth}
+				\setlength{\tabcolsep}{2pt}
+				\begin{tabular}{@{}ll@{}}
+					\textcolor{blue!75!black}{\textbf{Player 1:}} & $\mathbf{0.49}$ \\
+					\textcolor{gray!80!black}{\textbf{Draw:}}     & $\mathbf{0.22}$ \\
+					\textcolor{red!75!black}{\textbf{Player 2:}}  & $\mathbf{0.29}$ \\
+				\end{tabular}
+			\end{columns}
+		\end{block}
+	\end{columns}
 \end{frame}
