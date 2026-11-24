@@ -1,51 +1,112 @@
 \begin{frame}{Approach A: recognize suits, then apply game rules}
-  \begin{center}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-      \fbox{\parbox{0.13\textwidth}{\centering Two RGB card images, one per player}}
-      $\longrightarrow$
-      \fbox{\parbox{0.15\textwidth}{\centering Shared vision CNN\\same weights per card}}
-      $\longrightarrow$
-      \fbox{\parbox{0.15\textwidth}{\centering Suit scorer\\three outputs suit logits}}
-      $\longrightarrow$
-      \fbox{\parbox{0.15\textwidth}{\centering Suit probabilities\\hearts / clubs / spades}}
-      $\longrightarrow$
-      \fbox{\parbox{0.16\textwidth}{\centering \texttt{CardGame.py}+\\Exact Engine}}
-      $\longrightarrow$
-      \fbox{\parbox{0.14\textwidth}{\centering Result probabilities\\player 1 / draw / player 2}}%
-    }
-  \end{center}
-
-  \begin{columns}[T,onlytextwidth]
-    \column{0.51\textwidth}
-      \begin{block}{How the CNN reads a card}
-        \scriptsize
-        Three stages detect visual patterns: convolution finds shapes,
-        BatchNorm keeps values stable, ReLU enables richer patterns, and
-        max-pooling shrinks the maps. Adaptive pooling summarizes the card;
-        a linear layer turns it into three suit scores.
-
-        \vspace{0.2em}
-        Implemented by \texttt{SuitClassifier}; the same instance and weights
-        read both cards. Total: 94,083 trainable parameters.
-      \end{block}
-    \column{0.47\textwidth}
-      \begin{block}{How the game result is computed}
-        \scriptsize
-        Softmax turns suit scores into probabilities. The neural predicate
-        \texttt{suit/2} passes them to the rules in \texttt{CardGame.pl}.
-        \texttt{ExactEngine} sums the probabilities of all suit combinations
-        that produce each of the three outcomes.
-      \end{block}
-  \end{columns}
-
-  \begin{block}{How it learns}
-    \centering
-    \tiny
-    Training uses only the correct game outcome. In \texttt{train\_deepproblog.py}:
-    $\displaystyle
-      \mathcal{L}_{A}
-      =-\frac{1}{B}\sum_{b=1}^{B}
-      \log P(y_b\mid I_{1,b},I_{2,b})$
-  \end{block}
+	% 1. TOP FLOWCHART: Same concrete example as Slide 04
+	\begin{center}
+		\scriptsize
+		\resizebox{\textwidth}{!}{%
+			\fbox{\parbox{0.14\textwidth}{\centering \textbf{Card Inputs}\\$I_1=\heartsuit,\; I_2=\clubsuit$\\{\tiny (RGB tensors)}}}
+			$\longrightarrow$
+			\fbox{\parbox{0.15\textwidth}{\centering \textbf{Shared CNN}\\\texttt{SuitClassifier}\\{\tiny (same weights)}}}
+			$\longrightarrow$
+			\fbox{\parbox{0.18\textwidth}{\centering \textbf{Raw Logits}\\$z_1=[1.95, 0.69, 0.00]$\\$z_2=[0.00, 1.80, 1.10]$}}
+			$\longrightarrow$
+			\fbox{\parbox{0.18\textwidth}{\centering \textbf{Suit Probs} {\tiny($\heartsuit,\clubsuit,\spadesuit$)}\\$P_1=[0.7, 0.2, 0.1]$\\$P_2=[0.1, 0.6, 0.3]$}}
+			$\longrightarrow$
+			\fbox{\parbox{0.14\textwidth}{\centering \texttt{CardGame.py}\\+\\\texttt{ExactEngine}}}
+			$\longrightarrow$
+			\fbox{\parbox{0.15\textwidth}{\centering \textbf{Winner Probs}\\\textbf{P1: 0.49}\\{\tiny Draw: 0.22 | P2: 0.29}}}%
+		}
+	\end{center}
+	
+	\vspace{-0.35em}
+	
+	\begin{columns}[T,onlytextwidth]
+		% 2. LEFT BLOCK: Compact DeepProbLog Network Architecture
+		\column{0.49\textwidth}
+		\begin{block}{DeepProbLog network architecture}
+			\centering
+			\resizebox{\linewidth}{!}{%
+				\begin{tikzpicture}[
+					box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=2pt, fill=white},
+					conv/.style={box, fill=blue!8, draw=blue!50},
+					head/.style={box, fill=teal!10, draw=teal!60},
+					logic/.style={box, fill=orange!12, draw=orange!70},
+					arr/.style={-{Stealth[scale=0.75]}, semithick}
+					]
+					% Inputs (single line)
+					\node[box] (i1) at (-1.15, 0) {Card $I_1$ {\tiny($3{\times}H{\times}W$)}};
+					\node[box] (i2) at (1.15, 0)  {Card $I_2$ {\tiny($3{\times}H{\times}W$)}};
+					
+					% Shared CardEncoder
+					\node[conv, minimum width=4.75cm] (enc) at (0, -0.62) {%
+						\textbf{\texttt{CardEncoder}} {\tiny(shared, 94,083 params)}\\
+						{\tiny $3{\times}3$ Conv($3{\to}32{\to}64{\to}128$) + BN + ReLU + MaxPool(2)}\\
+						{\tiny $\to$ \texttt{AdaptiveAvgPool2d(1)} + Flatten $\in \mathbb{R}^{128}$}%
+					};
+					
+					% Linear Head
+					\node[head, below=0.14cm of enc, minimum width=4.75cm] (lin) {%
+						\textbf{\texttt{SuitClassifier}}: \texttt{Linear(128 $\to$ 3)} $\to$ logits $z_1, z_2$%
+					};
+					
+					% Softmax + Neural Predicate
+					\node[logic, below=0.14cm of lin, minimum width=4.75cm] (soft) {%
+						\textbf{\texttt{SuitProbabilities}}: \texttt{Softmax} $\to$ \texttt{suit(X,Y)}\\
+						{\tiny \texttt{nn(suit\_net,[X],Y,[hearts,clubs,spades])}}%
+					};
+					
+					% Arrows
+					\draw[arr] (i1.south) -- (i1.south |- enc.north);
+					\draw[arr] (i2.south) -- (i2.south |- enc.north);
+					\draw[arr] (enc) -- (lin);
+					\draw[arr] (lin) -- (soft);
+				\end{tikzpicture}%
+			}
+		\end{block}
+		
+		% 3. RIGHT BLOCK: Compact Game Result Computation using actual CardGame.pl rules
+		\column{0.49\textwidth}
+		\begin{block}{How the game result is computed}
+			\centering
+			\resizebox{\linewidth}{!}{%
+				\begin{tikzpicture}[
+					box/.style={draw, rounded corners=2pt, align=left, font=\tiny, inner sep=2.5pt},
+					rules/.style={box, fill=orange!8, draw=orange!60, minimum width=4.75cm},
+					eval/.style={box, fill=blue!5, draw=blue!45, minimum width=4.75cm},
+					arr/.style={-{Stealth[scale=0.75]}, semithick}
+					]
+					% Actual Prolog rules from CardGame.pl
+					\node[rules] (pl) at (0, 0) {%
+						\textbf{\texttt{CardGame.pl} rules:}\\
+						\texttt{beats(hearts,clubs). beats(spades,hearts). beats(clubs,spades).}\\
+						\texttt{outcome(S1,S2,player1) :- beats(S1,S2).}\\
+						\texttt{outcome(S1,S2,player2) :- beats(S2,S1). \;\; outcome(S,S,draw).}\\
+						\texttt{play\_game(I1,I2,Res) :- suit(I1,S1), suit(I2,S2), outcome(S1,S2,Res).}%
+					};
+					
+					% ExactEngine evaluation on Slide 04 probabilities
+					\node[eval, below=0.22cm of pl] (res) {%
+						\textbf{\texttt{ExactEngine} evaluation} ($P_1=[0.7,0.2,0.1],\; P_2=[0.1,0.6,0.3]$):\\
+						\colorbox{green!16}{$P(\text{player1})$} $= 0.7{\cdot}0.6 + 0.1{\cdot}0.1 + 0.2{\cdot}0.3 = \mathbf{0.49}$ {\tiny(\texttt{beats(S1,S2)})}\\
+						\colorbox{red!14}{$P(\text{player2})$} $= 0.2{\cdot}0.1 + 0.7{\cdot}0.3 + 0.1{\cdot}0.6 = \mathbf{0.29}$ {\tiny(\texttt{beats(S2,S1)})}\\
+						\colorbox{gray!15}{$P(\text{draw})$} $= 0.7{\cdot}0.1 + 0.2{\cdot}0.6 + 0.1{\cdot}0.3 = \mathbf{0.22}$ {\tiny(\texttt{outcome(S,S,draw)})}%
+					};
+					
+					\draw[arr] (pl) -- node[right, font=\tiny] {\texttt{ExactEngine}} (res);
+				\end{tikzpicture}%
+			}
+		\end{block}
+	\end{columns}
+	
+	\vspace{-0.35em}
+	
+	% 4. BOTTOM BLOCK: Training Loss
+	\begin{block}{How it learns}
+		\centering
+		\tiny
+		Training uses only the correct game outcome. In \texttt{train\_deepproblog.py}:
+		$\displaystyle
+		\mathcal{L}_{A}
+		=-\frac{1}{B}\sum_{b=1}^{B}
+		\log P(y_b\mid I_{1,b},I_{2,b})$
+	\end{block}
 \end{frame}

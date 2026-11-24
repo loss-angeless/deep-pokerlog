@@ -1,47 +1,163 @@
 \begin{frame}{Approach B: predict the result directly}
-  \begin{center}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-      \fbox{\parbox{0.13\textwidth}{\centering Two RGB card images, one per player}}
-      $\longrightarrow$
-      \fbox{\parbox{0.17\textwidth}{\centering Shared vision CNN\\same weights per card}}
-      $\longrightarrow$
-      \fbox{\parbox{0.17\textwidth}{\centering Join the two summaries\\keep player order}}
-      $\longrightarrow$
-      \fbox{\parbox{0.18\textwidth}{\centering \texttt{BaselineNet.forward()}\\decision network}}
-      $\longrightarrow$
-      \fbox{\parbox{0.15\textwidth}{\centering Three result scores\\player 1 / draw / player 2}}%
-    }
-  \end{center}
-
-  \begin{columns}[T,onlytextwidth]
-    \column{0.51\textwidth}
-      \begin{block}{How the CNN reads each card}
-        \scriptsize
-        \texttt{CardEncoder} uses the same three convolution stages as
-        Approach A: It does not predict suits or use \texttt{CardGame.pl}.
-
-        \vspace{0.2em}
-        \texttt{BaselineNet} uses one encoder instance to read both cards.
-        Its weights are separate from the DeepProbLog SuitClassifier.
-      \end{block}
-    \column{0.47\textwidth}
-      \begin{block}{How the result is predicted}
-        \scriptsize
-        \texttt{BaselineNet.forward()} joins the summaries in player order in a output layer.
-        The three raw logits have order \texttt{[player1, draw, player2]}.
-        No suit score and no softmax are produced in the baseline.
-
-        \vspace{0.2em}
-        Total: 126,979 parameters.
-      \end{block}
-  \end{columns}
-
-  \begin{block}{How it learns}
-    \centering
-    \scriptsize
-    Cross-entropy compares the three scores with the correct result and
-    adjusts the network. The model predicts the outcome directly: no suit
-    labels or game rules are used.
-  \end{block}
+	% --- TOP FLOW: ESEMPIO CONCRETO (PIÙ COMPATTO) ---
+	\begin{center}
+		\resizebox{0.90\textwidth}{!}{%
+			\begin{tikzpicture}[
+				>=Stealth,
+				node distance=0.35cm,
+				box/.style={draw=black!60, rounded corners=2.5pt, inner sep=2.5pt, align=center, font=\scriptsize, fill=white},
+				arrow/.style={->, thick, draw=black!75}
+				]
+				% 1. Due carte concrete (Player 1 vs Player 2)
+				\node[box, fill=gray!5] (cards) {
+					\begin{tikzpicture}[scale=0.42]
+						% Carta P1 (Hearts)
+						\draw[rounded corners=1.5pt, fill=white, draw=blue!70!black, thick] (0,0) rectangle (1.05,1.45);
+						\node[red!80!black, font=\scriptsize] at (0.525,0.8) {$\heartsuit$};
+						\node[blue!70!black, font=\tiny\bfseries] at (0.525,-0.32) {P1};
+						% Carta P2 (Clubs)
+						\draw[rounded corners=1.5pt, fill=white, draw=orange!80!black, thick] (1.3,0) rectangle (2.35,1.45);
+						\node[black, font=\scriptsize] at (1.825,0.8) {$\clubsuit$};
+						\node[orange!80!black, font=\tiny\bfseries] at (1.825,-0.32) {P2};
+					\end{tikzpicture}\\[-3pt]
+					\textbf{2 RGB Cards}
+				};
+				
+				% 2. Estrazione feature con pesi condivisi
+				\node[box, right=of cards, fill=blue!4] (feats) {
+					\textbf{Shared CNN Encoder}\\
+					{\tiny (same weights $\theta_{\text{enc}}$)}\\[1pt]
+					$\mathbf{f}_x \in \mathbb{R}^{128}$ \quad $\mathbf{f}_y \in \mathbb{R}^{128}$
+				};
+				
+				% 3. Affiancamento in ordine dei player
+				\node[box, right=of feats, fill=teal!5] (concat) {
+					\textbf{Player-Ordered Join}\\[1pt]
+					\begin{tikzpicture}[scale=0.45]
+						\draw[fill=blue!20, draw=blue!70!black] (0,0) rectangle (1.45,0.5) node[pos=.5, font=\tiny\bfseries] {P1 ($\mathbf{f}_x$)};
+						\draw[fill=orange!25, draw=orange!80!black] (1.45,0) rectangle (2.9,0.5) node[pos=.5, font=\tiny\bfseries] {P2 ($\mathbf{f}_y$)};
+					\end{tikzpicture}\\[-2pt]
+					$[\mathbf{f}_x \,\|\, \mathbf{f}_y] \in \mathbb{R}^{256}$
+				};
+				
+				% 4. Rappresentazione grafica Rete Neurale (Baseline MLP Head)
+				\node[box, right=of concat, fill=purple!4] (nn) {
+					\begin{tikzpicture}[scale=0.28]
+						% Input layer (4 nodi)
+						\foreach \i in {1,...,4} {
+							\node[circle, draw=black!70, fill=teal!30, inner sep=1pt] (in\i) at (0, -\i*0.62) {};
+						}
+						% Hidden layer (3 nodi)
+						\foreach \j in {1,...,3} {
+							\node[circle, draw=black!70, fill=purple!35, inner sep=1pt] (hid\j) at (1.25, -\j*0.72 - 0.12) {};
+						}
+						% Output layer (3 nodi)
+						\foreach \k in {1,...,3} {
+							\node[circle, draw=black!70, fill=green!40!black!30, inner sep=1pt] (out\k) at (2.5, -\k*0.72 - 0.12) {};
+						}
+						% Connessioni
+						\foreach \i in {1,...,4} \foreach \j in {1,...,3} \draw[black!35, very thin] (in\i) -- (hid\j);
+						\foreach \j in {1,...,3} \foreach \k in {1,...,3} \draw[black!35, very thin] (hid\j) -- (out\k);
+					\end{tikzpicture}\\[-3pt]
+					\textbf{BaselineNet Head}
+				};
+				
+				% 5. Output e probabilità di vittoria
+				\node[box, right=of nn, fill=green!8, draw=green!50!black] (pred) {
+					Logits: $[2.4,\,-0.8,\,-1.5]$\\[0.5pt]
+					$\xrightarrow{\text{softmax}}\; \mathbf{P(\text{P1 wins}) = 94\%}$\\
+					{\tiny (\texttt{[player1, draw, player2]})}
+				};
+				
+				\draw[arrow] (cards) -- (feats);
+				\draw[arrow] (feats) -- (concat);
+				\draw[arrow] (concat) -- (nn);
+				\draw[arrow] (nn) -- (pred);
+			\end{tikzpicture}%
+		}
+	\end{center}
+	
+	\vspace{-0.45em}
+	
+	% --- COLONNE CENTRALI ---
+	\begin{columns}[T,onlytextwidth]
+		% Sinistra: Architettura completa della rete Baseline
+		\column{0.51\textwidth}
+		\begin{block}{BaselineNet architecture (126,979 params)}
+			\centering
+			\resizebox{0.92\linewidth}{!}{%
+				\begin{tikzpicture}[
+					>=Stealth,
+					layer/.style={draw=black!65, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2pt, fill=white},
+					arr/.style={->, semithick, draw=black!75}
+					]
+					\node[layer, fill=blue!8, minimum width=2.1cm] (ix) {\texttt{image\_x} (P1) --- $3{\times}H{\times}W$};
+					\node[layer, fill=orange!10, right=0.35cm of ix, minimum width=2.1cm] (iy) {\texttt{image\_y} (P2) --- $3{\times}H{\times}W$};
+					
+					\node[layer, fill=blue!4, below=0.18cm of ix, xshift=1.45cm, minimum width=5.2cm] (enc) {
+						\textbf{Shared \texttt{CardEncoder}} {\tiny (93,696 params)}\\
+						$3\times$ [\texttt{Conv2d(32,64,128)} + \texttt{BN} + \texttt{ReLU} + \texttt{MaxPool}] $\rightarrow$ \texttt{AvgPool} + \texttt{Flatten}
+					};
+					
+					\node[layer, fill=teal!8, below=0.18cm of enc, minimum width=5.2cm] (cat) {
+						\texttt{Concat([f\_x, f\_y])} $\rightarrow \mathbb{R}^{256}$
+					};
+					
+					\node[layer, fill=purple!6, below=0.18cm of cat, minimum width=5.2cm] (head) {
+						\textbf{MLP \texttt{head}} {\tiny (33,283 params)}: \texttt{Linear(256$\rightarrow$128)} + \texttt{ReLU} + \texttt{Dropout(0.25)} $\rightarrow$ \texttt{Linear(128$\rightarrow$3)}
+					};
+					
+					\draw[arr] (ix.south) -- (ix.south |- enc.north);
+					\draw[arr] (iy.south) -- (iy.south |- enc.north);
+					\draw[arr] (enc.south) -- (cat.north);
+					\draw[arr] (cat.south) -- (head.north);
+				\end{tikzpicture}%
+			}
+		\end{block}
+		
+		% Destra: Chart di BaselineNet.forward()
+		\column{0.47\textwidth}
+		\begin{block}{\texttt{BaselineNet.forward()} flow}
+			\centering
+			\resizebox{0.92\linewidth}{!}{%
+				\begin{tikzpicture}[
+					>=Stealth,
+					flowstep/.style={draw=black!65, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2pt, minimum width=5.0cm, fill=white},
+					arr/.style={->, semithick, draw=black!75}
+					]
+					\node[flowstep, fill=blue!5] (s1) {
+						\textbf{1.} \texttt{f\_x = self.encoder(image\_x)} $\rightarrow (B, 128)$
+					};
+					\node[flowstep, fill=orange!6, below=0.16cm of s1] (s2) {
+						\textbf{2.} \texttt{f\_y = self.encoder(image\_y)} $\rightarrow (B, 128)$
+					};
+					\node[flowstep, fill=teal!6, below=0.16cm of s2] (s3) {
+						\textbf{3.} \texttt{both = torch.cat([f\_x, f\_y], dim=1)} {\tiny $(B, 256)$, keeps order}
+					};
+					\node[flowstep, fill=green!7, below=0.16cm of s3] (s4) {
+						\textbf{4.} \texttt{return self.head(both)} $\rightarrow (B, 3)$ {\tiny raw logits (no softmax)}
+					};
+					
+					\draw[arr] (s1) -- (s2);
+					\draw[arr] (s2) -- (s3);
+					\draw[arr] (s3) -- (s4);
+				\end{tikzpicture}%
+			}
+		\end{block}
+	\end{columns}
+	
+	\vspace{-0.25em}
+	
+	% --- BLOCCO INFERIORE: HOW IT LEARNS + LOSS ---
+	\begin{block}{How it learns (\texttt{nn.CrossEntropyLoss})}
+		\scriptsize
+		\begin{columns}[c,onlytextwidth]
+			\column{0.58\textwidth}
+			Cross-entropy compares the raw logits $\mathbf{z} = [z_{\text{p1}}, z_{\text{draw}}, z_{\text{p2}}]$ with the ground-truth outcome $y \in \{0,1,2\}$. No suit labels or \texttt{CardGame.pl} rules are used.
+			\column{0.40\textwidth}
+			\[
+			\mathcal{L}_{\text{CE}}(\mathbf{z}, y) = -\log \frac{\exp(z_y)}{\sum_{c \in \{\text{p1, draw, p2}\}} \exp(z_c)}
+			\]
+		\end{columns}
+	\end{block}
 \end{frame}

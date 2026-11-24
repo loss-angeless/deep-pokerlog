@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.19)  23 NOV 2026 17:01
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.19)  24 NOV 2026 17:44
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -870,16 +870,125 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@thisruleclass=\count362
 \@lastruleclass=\count363
 \@thisrulewidth=\dimen315
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\tikz.
+sty
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.sty
+Package: pgf 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+shapes.code.tex
+File: pgfmoduleshapes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfnodeparttextbox=\box78
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+plot.code.tex
+File: pgfmoduleplot.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-0-65.sty
+Package: pgfcomp-version-0-65 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@nodesepstart=\dimen316
+\pgf@nodesepend=\dimen317
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-1-18.sty
+Package: pgfcomp-version-1-18 2025-08-29 v3.1.11a (3.1.11a)
+))
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor.st
+y
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.
+code.tex
+Package: pgffor 2025-08-29 v3.1.11a (3.1.11a)
+\pgffor@iter=\dimen318
+\pgffor@skip=\dimen319
+\pgffor@stack=\toks48
+\pgffor@toks=\toks49
+))
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z\tikz.code.tex
+Package: tikz 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibr
+aryplothandlers.code.tex
+File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@plot@mark@count=\count364
+\pgfplotmarksize=\dimen320
+)
+\tikz@lastx=\dimen321
+\tikz@lasty=\dimen322
+\tikz@lastxsaved=\dimen323
+\tikz@lastysaved=\dimen324
+\tikz@lastmovetox=\dimen325
+\tikz@lastmovetoy=\dimen326
+\tikzleveldistance=\dimen327
+\tikzsiblingdistance=\dimen328
+\tikz@figbox=\box79
+\tikz@figbox@bg=\box80
+\tikz@tempbox=\box81
+\tikz@tempbox@bg=\box82
+\tikztreelevel=\count365
+\tikznumberofchildren=\count366
+\tikznumberofcurrentchild=\count367
+\tikz@fig@count=\count368
+
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+matrix.code.tex
+File: pgfmodulematrix.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfmatrixcurrentrow=\count369
+\pgfmatrixcurrentcolumn=\count370
+\pgf@matrix@numberofcolumns=\count371
+)
+\tikz@expandcount=\count372
+
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarytopaths.code.tex
+File: tikzlibrarytopaths.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)))
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibr
+aryarrows.meta.code.tex
+File: pgflibraryarrows.meta.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfarrowinset=\dimen329
+\pgfarrowlength=\dimen330
+\pgfarrowwidth=\dimen331
+\pgfarrowlinewidth=\dimen332
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarypositioning.code.tex
+File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibraryshapes.geometric.code.tex
+File: tikzlibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\
+pgflibraryshapes.geometric.code.tex
+File: pgflibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+))
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibraryfit.code.tex
+File: tikzlibraryfit.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarycalc.code.tex
+File: tikzlibrarycalc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarybackgrounds.code.tex
+File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@layerbox@background=\box83
+\pgf@layerboxsaved@background=\box84
 ))
 LaTeX Font Info:    Trying to load font information for T1+lmss on input line 9
 .
+
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmss.fd
 File: t1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdf
 tex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count364
+\l__color_backend_stack_int=\count373
 ) (main.aux)
 \openout1 = `main.aux'.
 
@@ -940,17 +1049,17 @@ LaTeX Font Info:    ... okay on input line 9.
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
 ii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count365
-\scratchdimen=\dimen316
-\scratchbox=\box78
-\nofMPsegments=\count366
-\nofMParguments=\count367
-\everyMPshowfont=\toks48
-\MPscratchCnt=\count368
-\MPscratchDim=\dimen317
-\MPnumerator=\count369
-\makeMPintoPDFobject=\count370
-\everyMPtoPDFconversion=\toks49
+\scratchcounter=\count374
+\scratchdimen=\dimen333
+\scratchbox=\box85
+\nofMPsegments=\count375
+\nofMParguments=\count376
+\everyMPshowfont=\toks50
+\MPscratchCnt=\count377
+\MPscratchDim=\dimen334
+\MPnumerator=\count378
+\makeMPintoPDFobject=\count379
+\everyMPtoPDFconversion=\toks51
 )
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
 ase.sty
@@ -1043,67 +1152,67 @@ Dictionary: translator-theorem-dictionary, Language: English
 n/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}]) (sections/02_ga
 me.tex
 LaTeX Font Info:    Trying to load font information for OT1+lmss on input line 
-47.
+48.
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\ot1lmss.fd
 File: ot1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 4
-7.
+8.
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-47.
+48.
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-47.
+48.
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 47.
+(Font)              <9> on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 47.
+(Font)              <6> on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 47.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 47.
+(Font)              <5> on input line 48.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 48.
 
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 47.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 48.
 
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <9> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 47.
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 48.
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <6> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 47.
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 48.
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <5> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 47.
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 47.
+(Font)              <14.4> on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 47.
+(Font)              <10> on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 47.
+(Font)              <7> on input line 48.
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <14.4> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 47.
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 48.
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <10> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 47.
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 48.
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <7> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 47.
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 48.
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 4
-7.
+8.
 
 (C:\Users\lbern\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
@@ -1112,79 +1221,101 @@ File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 {C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}
 ])
 (sections/03_dataset.tex
-Overfull \hbox (4.29144pt too wide) in paragraph at lines 53--53
- [][] 
- []
-
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <8> on input line 59.
+LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <8> not available
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 59.
 <assets/figures/086.jpg, id=33, 224.84pt x 224.84pt>
 File: assets/figures/086.jpg Graphic file (type jpg)
 <use assets/figures/086.jpg>
-Package pdftex.def Info: assets/figures/086.jpg  used on input line 53.
-(pdftex.def)             Requested size: 38.41098pt x 38.41139pt.
+Package pdftex.def Info: assets/figures/086.jpg  used on input line 59.
+(pdftex.def)             Requested size: 35.56343pt x 35.56593pt.
 <assets/figures/057.jpg, id=34, 224.84pt x 224.84pt>
 File: assets/figures/057.jpg Graphic file (type jpg)
 <use assets/figures/057.jpg>
-Package pdftex.def Info: assets/figures/057.jpg  used on input line 53.
-(pdftex.def)             Requested size: 38.41098pt x 38.41139pt.
-[3
+Package pdftex.def Info: assets/figures/057.jpg  used on input line 59.
+(pdftex.def)             Requested size: 35.56343pt x 35.56593pt.
+LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <8> not available
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 59.
+ [3
 
- <./assets/figures/086.jpg> <./assets/figures/057.jpg>])
-(sections/04_deepproblog_theory.tex
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 67.
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <8> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 67.
+ <./assets/figures/086.jpg> <./assets/figures/057.jpg>]) (sections/04_deepprobl
+og_theory.tex
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <8> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 67.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 100.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <6> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 67.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 100.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <5> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 67.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 100.
  [4
 
+{C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}
 {C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/
-Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}{C:/
-Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]) (
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}]) (
 sections/05_neurosymbolic_model.tex
-[5
+LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <6> not available
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 112.
 
-]) (sections/06_baseline.tex
-Overfull \hbox (16.52773pt too wide) in paragraph at lines 47--47
- []\T1/lmtt/m/n/8 BaselineNet.forward() 
+Overfull \vbox (0.43248pt too high) detected at line 112
  []
 
-[6
+[5
+
+]) (sections/06_baseline.tex [6
 
 ]) (sections/07_protocol.tex
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 36.
-LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <10.95> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 36.
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <10.95> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 36.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <10> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 36.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 41.
 LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <7> not available
-(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 36.
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 41.
  [7
 
-]) (sections/08_learning.tex
-<assets/figures/learning_100.png, id=75, 1355.0625pt x 677.53125pt>
-File: assets/figures/learning_100.png Graphic file (type png)
-<use assets/figures/learning_100.png>
-Package pdftex.def Info: assets/figures/learning_100.png  used on input line 14
-.
-(pdftex.def)             Requested size: 327.43404pt x 163.71701pt.
+])
+(sections/08_performance.tex
+<assets/figures/accuracy_by_fraction.pdf, id=77, 312.00479pt x 182.08212pt>
+File: assets/figures/accuracy_by_fraction.pdf Graphic file (type pdf)
+<use assets/figures/accuracy_by_fraction.pdf>
+Package pdftex.def Info: assets/figures/accuracy_by_fraction.pdf  used on input
+ line 17.
+(pdftex.def)             Requested size: 250.4961pt x 146.1882pt.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10.95> on input line 17.
+LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <10.95> not available
+(Font)              Font shape `T1/lmss/bx/n' tried instead on input line 17.
+LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <10.95> not available
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 17.
  [8
 
- <./assets/figures/learning_100.png>]) (sections/09_performance.tex [9
+ <./assets/figures/accuracy_by_fraction.pdf>])
+(sections/09_learning.tex
+<assets/figures/learning_curves.pdf, id=100, 457.0632pt x 253.07962pt>
+File: assets/figures/learning_curves.pdf Graphic file (type pdf)
+<use assets/figures/learning_curves.pdf>
+Package pdftex.def Info: assets/figures/learning_curves.pdf  used on input line
+ 13.
+(pdftex.def)             Requested size: 308.53224pt x 170.8368pt.
+ [9
 
-])
-(sections/10_computational_cost.tex [10
+ <./assets/figures/learning_curves.pdf>])
+(sections/10_computational_cost.tex
+<assets/figures/computational_cost.pdf, id=127, 441.98875pt x 173.45552pt>
+File: assets/figures/computational_cost.pdf Graphic file (type pdf)
+<use assets/figures/computational_cost.pdf>
+Package pdftex.def Info: assets/figures/computational_cost.pdf  used on input l
+ine 17.
+(pdftex.def)             Requested size: 374.85593pt x 147.1097pt.
+ [10
 
-]) (sections/11_errors.tex [11
+ <./assets/figures/computational_cost.pdf>]) (sections/11_errors.tex
+<assets/figures/confusion_matrices.pdf, id=148, 313.0744pt x 290.04384pt>
+File: assets/figures/confusion_matrices.pdf Graphic file (type pdf)
+<use assets/figures/confusion_matrices.pdf>
+Package pdftex.def Info: assets/figures/confusion_matrices.pdf  used on input l
+ine 20.
+(pdftex.def)             Requested size: 199.77455pt x 185.07404pt.
+ [11
 
-])
+ <./assets/figures/confusion_matrices.pdf>])
 (sections/12_conclusions.tex [12
 
 ])
@@ -1206,13 +1337,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23297 strings out of 467871
- 450588 string characters out of 5418375
- 842289 words of memory out of 5000000
- 51601 multiletter control sequences out of 15000+600000
- 739162 words of font info for 117 fonts, out of 8000000 for 9000
+ 27883 strings out of 467871
+ 559387 string characters out of 5418375
+ 1012928 words of memory out of 5000000
+ 56122 multiletter control sequences out of 15000+600000
+ 740119 words of font info for 120 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 128i,26n,123p,397b,1184s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 128i,18n,123p,397b,1617s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pf
 b><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi5.pfb
 ><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi6.pfb>
@@ -1222,22 +1353,26 @@ C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss12.pfb><
 C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss8.pfb><C
 :/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss9.pfb><C:
 /Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmssbx10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso8.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso9.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><
-C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy6.pfb><C
-:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C:
-/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/
-Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy9.pfb><C:/U
-sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/U
-sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/U
-sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt8.pfb><C:/Us
-ers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt9.pfb><C:/Use
-rs/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam
-10.pfb>
-Output written on main.pdf (12 pages, 448997 bytes).
+C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso10.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsso8.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb>
+<C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy6.pfb><
+C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C
+:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:
+/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy9.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/
+Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt8.pfb><C:/U
+sers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt9.pfb><C:/Us
+ers/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msa
+m10.pfb><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfon
+ts/symbols/msam7.pfb><C:/Users/lbern/AppData/Local/Programs/MiKTeX/fonts/type1/
+public/amsfonts/symbols/msbm10.pfb><C:/Users/lbern/AppData/Local/Programs/MiKTe
+X/fonts/type1/public/amsfonts/symbols/msbm7.pfb>
+Output written on main.pdf (12 pages, 532963 bytes).
 PDF statistics:
- 207 PDF objects out of 1000 (max. 8388607)
+ 301 PDF objects out of 1000 (max. 8388607)
  25 named destinations out of 1000 (max. 500000)
- 58 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 73 words of extra memory for PDF output out of 10000 (max. 10000000)
 

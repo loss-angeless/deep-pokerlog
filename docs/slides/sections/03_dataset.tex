@@ -3,14 +3,12 @@
 	Source: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
 	{Cards Image Dataset -- Classification (Kaggle)}.
 	
+	\vspace{0.2em}
 	\small
-	We retain the official train/validation/test image splits and use only
-	Hearts, Clubs and Spades; Diamonds and Jokers are excluded.
+	We retain the official train/validation/test splits, excluding Diamonds and Jokers.
 	
-	\vspace{0.5em}
-	\begin{columns}[c,onlytextwidth]
-		\column{0.55\textwidth}
-		\centering
+	\vspace{0.4em}
+	\begin{center}
 		\footnotesize
 		\begin{tabular}{lrrr}
 			\toprule
@@ -21,33 +19,41 @@
 			Test & 265 & 195 & 6,000\\
 			\bottomrule
 		\end{tabular}
-		
-		\column{0.42\textwidth}
-		\centering
-		\includegraphics[height=1.35cm]{assets/figures/086.jpg}
-		\hspace{0.5em}
-		\includegraphics[height=1.35cm]{assets/figures/057.jpg}
-		
-		\vspace{0.3em}
-		\scriptsize Example training pair in CSV:\\
-		train/six of clubs/086.jpg,train/eight of spades/057.jpg,clubs,spades,player1
-	\end{columns}
+	\end{center}
 	
-	\vspace{0.6em}
-	\begin{columns}[T,onlytextwidth]
-		\column{0.48\textwidth}
-		\begin{block}{From Raw data to CSV}
-			\scriptsize
-			\texttt{dataset.py}: samples ordered
-			image pairs within each split and writes CSV rows with paths,
-			suits and rule-derived outcomes.
-		\end{block}
-		\column{0.48\textwidth}
-		\begin{block}{From CSV to Queries}
-			\scriptsize
-			\texttt{pairs.py} builds labelled
-			\texttt{play\_game/3} queries for DeepProbLog, while
-			\texttt{data/baseline.py} exposes image-tensor pairs.
-		\end{block}
-	\end{columns}
+	\vspace{0.35em}
+	\begin{block}{Concrete data pipeline example (within \texttt{train} split)}
+		\centering
+		\scriptsize
+		\setlength{\fboxsep}{3pt}
+		\resizebox{\textwidth}{!}{%
+			\fcolorbox{black!55}{gray!6}{%
+				\begin{tabular}{@{}c@{\;\;}c@{}}
+					\includegraphics[height=1.25cm]{assets/figures/086.jpg} &
+					\includegraphics[height=1.25cm]{assets/figures/057.jpg} \\
+					\tiny\texttt{086.jpg} (\texttt{clubs}) &
+					\tiny\texttt{057.jpg} (\texttt{spades})
+				\end{tabular}%
+			}
+			$\;\xrightarrow{\;\texttt{dataset.py}\;}\;$
+			\fcolorbox{blue!60!black}{blue!5}{%
+				\begin{tabular}{@{}l@{}}
+					\textbf{Row in \texttt{train\_pairs.csv}:}\\
+					\tiny\texttt{image\_x: train/six of clubs/086.jpg}\\
+					\tiny\texttt{image\_y: train/eight of spades/057.jpg}\\
+					\tiny\texttt{suit\_x, suit\_y, outcome: clubs, spades, player1}
+				\end{tabular}%
+			}
+			$\;\xrightarrow{\;\texttt{images.py}\;}\;$
+			\fcolorbox{teal!70!black}{teal!6}{%
+				\begin{tabular}{@{}l@{}}
+					\textbf{DeepProbLog query (\texttt{pairs.py}):}\\
+					\tiny\texttt{play\_game(tensor(train(4081)),}\\
+					\tiny\texttt{\ \ \ \ \ \ \ \ \ \ tensor(train(818)), player1)}\\[0.25em]
+					\textbf{Baseline item (\texttt{data/baseline.py}):}\\
+					\tiny\texttt{(img\_tensor[4081], img\_tensor[818], 0)}
+				\end{tabular}%
+			}%
+		}
+	\end{block}
 \end{frame}
