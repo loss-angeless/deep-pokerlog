@@ -1,4 +1,4 @@
-\begin{frame}{Approach B: predict the result directly}
+\begin{frame}{Approach B: Baseline Model}
 	% --- TOP FLOW: ESEMPIO CONCRETO (PIÙ COMPATTO) ---
 	\begin{center}
 		\resizebox{0.90\textwidth}{!}{%
@@ -81,30 +81,30 @@
 	
 	% --- COLONNE CENTRALI ---
 	\begin{columns}[T,onlytextwidth]
-		% Sinistra: Architettura completa della rete Baseline
+		% Sinistra: Architettura semplificata della rete Baseline
 		\column{0.51\textwidth}
-		\begin{block}{BaselineNet architecture (126,979 params)}
+		\begin{block}{How the probabilities are computed}
 			\centering
 			\resizebox{0.92\linewidth}{!}{%
 				\begin{tikzpicture}[
 					>=Stealth,
-					layer/.style={draw=black!65, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2pt, fill=white},
+					layer/.style={draw=black!65, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2.5pt, fill=white},
 					arr/.style={->, semithick, draw=black!75}
 					]
-					\node[layer, fill=blue!8, minimum width=2.1cm] (ix) {\texttt{image\_x} (P1) --- $3{\times}H{\times}W$};
-					\node[layer, fill=orange!10, right=0.35cm of ix, minimum width=2.1cm] (iy) {\texttt{image\_y} (P2) --- $3{\times}H{\times}W$};
+					\node[layer, fill=blue!8] (ix) at (-1.2, 0) {Card $I_1$ (P1)};
+					\node[layer, fill=orange!10] (iy) at (1.2, 0) {Card $I_2$ (P2)};
 					
-					\node[layer, fill=blue!4, below=0.18cm of ix, xshift=1.45cm, minimum width=5.2cm] (enc) {
+					\node[layer, fill=blue!4, minimum width=5.0cm] (enc) at (0, -0.62) {
 						\textbf{Shared \texttt{CardEncoder}} {\tiny (93,696 params)}\\
-						$3\times$ [\texttt{Conv2d(32,64,128)} + \texttt{BN} + \texttt{ReLU} + \texttt{MaxPool}] $\rightarrow$ \texttt{AvgPool} + \texttt{Flatten}
+						{\tiny 3 Conv blocks + Global Pooling $\rightarrow \mathbf{f}_x, \mathbf{f}_y \in \mathbb{R}^{128}$}
 					};
 					
-					\node[layer, fill=teal!8, below=0.18cm of enc, minimum width=5.2cm] (cat) {
-						\texttt{Concat([f\_x, f\_y])} $\rightarrow \mathbb{R}^{256}$
+					\node[layer, fill=teal!8, below=0.16cm of enc, minimum width=5.0cm] (cat) {
+						\textbf{Player-Ordered Concatenation}: $[\mathbf{f}_x \,\|\, \mathbf{f}_y] \in \mathbb{R}^{256}$
 					};
 					
-					\node[layer, fill=purple!6, below=0.18cm of cat, minimum width=5.2cm] (head) {
-						\textbf{MLP \texttt{head}} {\tiny (33,283 params)}: \texttt{Linear(256$\rightarrow$128)} + \texttt{ReLU} + \texttt{Dropout(0.25)} $\rightarrow$ \texttt{Linear(128$\rightarrow$3)}
+					\node[layer, fill=purple!6, below=0.16cm of cat, minimum width=5.0cm] (head) {
+						\textbf{BaselineNet Head} {\tiny (33,283 params)}: $256 \rightarrow 128 \rightarrow 3$ {\tiny(outcome logits)}
 					};
 					
 					\draw[arr] (ix.south) -- (ix.south |- enc.north);
@@ -115,27 +115,27 @@
 			}
 		\end{block}
 		
-		% Destra: Chart di BaselineNet.forward()
+		% Destra: Flow concettuale di BaselineNet.forward()
 		\column{0.47\textwidth}
-		\begin{block}{\texttt{BaselineNet.forward()} flow}
+		\begin{block}{\texttt{BaselineNet Head} flow}
 			\centering
 			\resizebox{0.92\linewidth}{!}{%
 				\begin{tikzpicture}[
 					>=Stealth,
-					flowstep/.style={draw=black!65, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2pt, minimum width=5.0cm, fill=white},
+					flowstep/.style={draw=black!65, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2.5pt, minimum width=5.0cm, fill=white},
 					arr/.style={->, semithick, draw=black!75}
 					]
 					\node[flowstep, fill=blue!5] (s1) {
-						\textbf{1.} \texttt{f\_x = self.encoder(image\_x)} $\rightarrow (B, 128)$
+						\textbf{1.} Encode P1 card via shared CNN $\rightarrow \mathbf{f}_x \in \mathbb{R}^{128}$
 					};
 					\node[flowstep, fill=orange!6, below=0.16cm of s1] (s2) {
-						\textbf{2.} \texttt{f\_y = self.encoder(image\_y)} $\rightarrow (B, 128)$
+						\textbf{2.} Encode P2 card via shared CNN $\rightarrow \mathbf{f}_y \in \mathbb{R}^{128}$
 					};
 					\node[flowstep, fill=teal!6, below=0.16cm of s2] (s3) {
-						\textbf{3.} \texttt{both = torch.cat([f\_x, f\_y], dim=1)} {\tiny $(B, 256)$, keeps order}
+						\textbf{3.} Concatenate in player order $[\mathbf{f}_x \,\|\, \mathbf{f}_y] \in \mathbb{R}^{256}$
 					};
 					\node[flowstep, fill=green!7, below=0.16cm of s3] (s4) {
-						\textbf{4.} \texttt{return self.head(both)} $\rightarrow (B, 3)$ {\tiny raw logits (no softmax)}
+						\textbf{4.} Predict outcome logits via MLP $\rightarrow \mathbf{z} \in \mathbb{R}^{3}$
 					};
 					
 					\draw[arr] (s1) -- (s2);
@@ -153,7 +153,7 @@
 		\scriptsize
 		\begin{columns}[c,onlytextwidth]
 			\column{0.58\textwidth}
-			Cross-entropy compares the raw logits $\mathbf{z} = [z_{\text{p1}}, z_{\text{draw}}, z_{\text{p2}}]$ with the ground-truth outcome $y \in \{0,1,2\}$. No suit labels or \texttt{CardGame.pl} rules are used.
+			Cross-entropy compares the raw logits $\mathbf{z} = [z_{\text{p1}}, z_{\text{draw}}, z_{\text{p2}}]$ with the ground-truth outcome $y \in \{0,1,2\}$.
 			\column{0.40\textwidth}
 			\[
 			\mathcal{L}_{\text{CE}}(\mathbf{z}, y) = -\log \frac{\exp(z_y)}{\sum_{c \in \{\text{p1, draw, p2}\}} \exp(z_c)}

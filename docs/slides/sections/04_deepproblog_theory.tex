@@ -1,10 +1,6 @@
-% Nel preambolo assicurati di avere:
-% \usepackage{tikz}
-% \usetikzlibrary{arrows.meta, positioning}
-
 \begin{frame}{DeepProbLog: Calculating the outcome of the game}
 	\footnotesize
-	% --- CHART SOSTITUTIVO DELLE PRIME 3 RIGHE ---
+	% --- PIPELINE IN ALTO ---
 	\resizebox{\textwidth}{!}{%
 		\begin{tikzpicture}[
 			node distance=0.45cm,
@@ -20,37 +16,32 @@
 			\node[nbox, right=of in] (nn) {\textbf{2. Neural Predicate (\texttt{suit\_net})}\\CNN + Softmax $\rightarrow$ AD over $\{\heartsuit,\clubsuit,\spadesuit\}$};
 			\node[lbox, right=of nn] (logic) {\textbf{3. Logic Program (\texttt{CardGame.pl})}\\Rules ground worlds into an \textbf{SDD}};
 			\node[box, right=of logic] (prob) {\textbf{4. Exact Inference}\\$P(q) = \sum_{w \models q} P(w)$};
-			
+
 			\draw[arrow] (in) -- (nn);
 			\draw[arrow] (nn) -- (logic);
 			\draw[arrow] (logic) -- (prob);
 		\end{tikzpicture}%
 	}
-	
+
 	\vspace{0.35em}
 	\begin{columns}[T,onlytextwidth]
-		% --- COLONNA SINISTRA PIÙ COMPATTA (0.36) ---
+		% --- COLONNA SINISTRA: RUOLO DI DEEPPROBLOG NEL PROGETTO ---
 		\column{0.36\textwidth}
-		\begin{block}{In this project: \texttt{CardGame.pl}}
+		\begin{block}{Role of DeepProbLog in this project}
 			\scriptsize
-			\texttt{nn(suit\_net,[X],Y,}\\
-			\texttt{\ [hearts,clubs,spades])::suit(X,Y).}
-			
-			\vspace{0.45em}
-			\begin{itemize}\setlength{\itemsep}{4pt}
-				\item \textbf{Perception:} Shared \texttt{SuitClassifier} + softmax yields dynamic suit ADs for $C_1$ and $C_2$.
-				\item \textbf{Reasoning:} \texttt{beats/2} and \texttt{outcome/3} compile \texttt{play\_game/3} into an \textbf{SDD}.
-				\item \textbf{Weak Supervision:} Bottom-up SDD evaluation propagates gradients from game outcome to CNN.
-			\end{itemize}
+			\texttt{nn(suit\_net,[X],Y,\ [hearts,clubs,spades])::suit(X,Y).}\\
+
+			\vspace{0.5em}
+			This Neural Predicate bridges our shared PyTorch \texttt{SuitClassifier} (with softmax normalization) and the Prolog rules in \texttt{CardGame.pl}, to associate the probability of a card with a certain suit.
 		\end{block}
-		
-		% --- COLONNA DESTRA AMPLIATA (0.61) ---
+
+		% --- COLONNA DESTRA: ESEMPIO E SDD CON PREDICATI AND / OR ---
 		\column{0.61\textwidth}
 		\begin{block}{Illustrative example}
 			\scriptsize
 			\textbf{1. Possible worlds ($\text{AND} = \times$)} \hfill
 			{\tiny (\textcolor{blue!75!black}{$\blacksquare$ P1 wins} \;\; \textcolor{gray!80!black}{$\blacksquare$ Draw} \;\; \textcolor{red!75!black}{$\blacksquare$ P2 wins})}
-			
+
 			\vspace{0.25em}
 			\centering
 			\setlength{\tabcolsep}{6pt}
@@ -62,31 +53,37 @@
 				$\clubsuit$ \textbf{(0.2)} & \textcolor{red!75!black}{0.02} & \textcolor{gray!80!black}{0.12} & \textcolor{blue!75!black}{\textbf{0.06}} \\
 				$\spadesuit$ \textbf{(0.1)} & \textcolor{blue!75!black}{\textbf{0.01}} & \textcolor{red!75!black}{0.06} & \textcolor{gray!80!black}{0.03} \\
 			\end{tabular}
-			
-			\vspace{0.4em}
+
+			\vspace{0.35em}
 			\raggedright
-			\textbf{2. Bottom-up SDD evaluation for \textcolor{blue!75!black}{Player 1} ($\text{OR} = +$):}
-			
+			\textbf{2. Bottom-up SDD evaluation for \textcolor{blue!75!black}{Player 1}:}
+
 			\vspace{0.2em}
 			\begin{columns}[c,onlytextwidth]
-				\column{0.68\textwidth}
+				\column{0.71\textwidth}
 				\centering
-				\begin{tikzpicture}[
-					or/.style={rectangle, rounded corners=2pt, draw=blue!75!black, fill=blue!12, font=\scriptsize, inner sep=2.5pt},
-					and/.style={rectangle, rounded corners=2pt, draw=black!65, fill=gray!12, font=\tiny, align=center, inner sep=2pt},
-					up/.style={-{Stealth[length=1.5mm]}, draw=black!65}
-					]
-					\node[or] (root) {\textbf{OR ($+$): $\mathbf{0.49}$}};
-					\node[and, below=0.38cm of root] (a2) {\textbf{AND ($\times$): 0.06}\\$(\clubsuit,\spadesuit): 0.2\!\cdot\!0.3$};
-					\node[and, left=0.14cm of a2] (a1) {\textbf{AND ($\times$): 0.42}\\$(\textcolor{red!75!black}{\heartsuit},\clubsuit): 0.7\!\cdot\!0.6$};
-					\node[and, right=0.14cm of a2] (a3) {\textbf{AND ($\times$): 0.01}\\$(\spadesuit,\textcolor{red!75!black}{\heartsuit}): 0.1\!\cdot\!0.1$};
-					
-					\draw[up] (a1.north) -- (root.south west);
-					\draw[up] (a2.north) -- (root.south);
-					\draw[up] (a3.north) -- (root.south east);
-				\end{tikzpicture}
-				
-				\column{0.32\textwidth}
+				\resizebox{\linewidth}{!}{%
+					\begin{tikzpicture}[
+						or/.style={rectangle, rounded corners=2pt, draw=blue!75!black, fill=blue!12, font=\scriptsize, inner sep=2.5pt},
+						and/.style={rectangle, rounded corners=2pt, draw=black!65, fill=gray!12, font=\tiny, align=center, inner sep=2pt},
+						up/.style={-{Stealth[length=1.5mm]}, draw=black!65}
+						]
+						\node[or] (root) {\textbf{OR ($+$): $\mathbf{0.49}$}};
+						\node[and, below=0.36cm of root] (a2) {\textbf{AND ($\times$): 0.06}\\$(\clubsuit,\spadesuit): 0.2\!\cdot\!0.3$};
+						\node[and, left=0.14cm of a2] (a1) {\textbf{AND ($\times$): 0.42}\\$(\textcolor{red!75!black}{\heartsuit},\clubsuit): 0.7\!\cdot\!0.6$};
+						\node[and, right=0.14cm of a2] (a3) {\textbf{AND ($\times$): 0.01}\\$(\spadesuit,\textcolor{red!75!black}{\heartsuit}): 0.1\!\cdot\!0.1$};
+						\node[font=\tiny, text=black!80, align=center, inner sep=1.5pt, below=0.05cm of a2] {%
+							\textbf{AND:} \texttt{suit(C1,S1), suit(C2,S2)} in \texttt{play\_game/3}\\
+							\textbf{OR:} disjunction of winning \texttt{outcome/3} rules%
+						};
+
+						\draw[up] (a1.north) -- (root.south west);
+						\draw[up] (a2.north) -- (root.south);
+						\draw[up] (a3.north) -- (root.south east);
+					\end{tikzpicture}%
+				}
+
+				\column{0.28\textwidth}
 				\setlength{\tabcolsep}{3pt}
 				\renewcommand{\arraystretch}{1.15}
 				\begin{tabular}{@{}ll@{}}

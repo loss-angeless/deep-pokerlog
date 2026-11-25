@@ -2,11 +2,11 @@
 	\tiny
 	Source: \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}
 	{Cards Image Dataset -- Classification (Kaggle)}.
-	
+
 	\vspace{0.2em}
 	\small
 	We retain the official train/validation/test splits, excluding Diamonds and Jokers.
-	
+
 	\vspace{0.4em}
 	\begin{center}
 		\footnotesize
@@ -20,7 +20,7 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	
+
 	\vspace{0.35em}
 	\begin{block}{Concrete data pipeline example (within \texttt{train} split)}
 		\centering
@@ -29,29 +29,29 @@
 		\resizebox{\textwidth}{!}{%
 			\fcolorbox{black!55}{gray!6}{%
 				\begin{tabular}{@{}c@{\;\;}c@{}}
-					\includegraphics[height=1.25cm]{assets/figures/086.jpg} &
-					\includegraphics[height=1.25cm]{assets/figures/057.jpg} \\
-					\tiny\texttt{086.jpg} (\texttt{clubs}) &
-					\tiny\texttt{057.jpg} (\texttt{spades})
+					\includegraphics[height=1.25cm]{assets/figures/084.jpg} &
+					\includegraphics[height=1.25cm]{assets/figures/075.jpg} \\
+					\tiny\texttt{084.jpg} (\texttt{hearts}) &
+					\tiny\texttt{075.jpg} (\texttt{hearts})
 				\end{tabular}%
 			}
 			$\;\xrightarrow{\;\texttt{dataset.py}\;}\;$
 			\fcolorbox{blue!60!black}{blue!5}{%
 				\begin{tabular}{@{}l@{}}
 					\textbf{Row in \texttt{train\_pairs.csv}:}\\
-					\tiny\texttt{image\_x: train/six of clubs/086.jpg}\\
-					\tiny\texttt{image\_y: train/eight of spades/057.jpg}\\
-					\tiny\texttt{suit\_x, suit\_y, outcome: clubs, spades, player1}
+					\tiny\texttt{image\_x: train/ten of hearts/084.jpg}\\
+					\tiny\texttt{image\_y: train/eight of hearts/075.jpg}\\
+					\tiny\texttt{suit\_x, suit\_y, outcome: hearts, hearts, draw}
 				\end{tabular}%
 			}
 			$\;\xrightarrow{\;\texttt{images.py}\;}\;$
 			\fcolorbox{teal!70!black}{teal!6}{%
 				\begin{tabular}{@{}l@{}}
 					\textbf{DeepProbLog query (\texttt{pairs.py}):}\\
-					\tiny\texttt{play\_game(tensor(train(4081)),}\\
-					\tiny\texttt{\ \ \ \ \ \ \ \ \ \ tensor(train(818)), player1)}\\[0.25em]
+					\tiny\texttt{play\_game(tensor(train(i\_x)),}\\
+					\tiny\texttt{\ \ \ \ \ \ tensor(train(i\_y)), draw)}\\[0.25em]
 					\textbf{Baseline item (\texttt{data/baseline.py}):}\\
-					\tiny\texttt{(img\_tensor[4081], img\_tensor[818], 0)}
+					\tiny\texttt{(img\_tensor[i\_x], img\_tensor[i\_y], draw\_index)}
 				\end{tabular}%
 			}%
 		}
