@@ -1,2 +1,2 @@
-"""Deep PokerLog - Loss Angeles."""
+"""Deep PokerLog - Loss AngeLess."""
 __version__ = "0.1.0"

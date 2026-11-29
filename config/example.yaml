@@ -1,7 +1,7 @@
 # Example configuration for the current Kaggle image splits.
 project:                              # Project name and seed
   name: "Deep PokerLog"               # Project display name
-  team: "Loss Angeles"                # Team display name
+  team: "Loss AngeLess"                # Team display name
   seed: 69                            # Repeat sampling and initialization
 
 data:                                 # Images and generated pairs
@@ -32,7 +32,7 @@ model:                                # Model and hardware settings
     hidden_size: 128                  # Hidden layer width
 
 pipeline:                             # Choose what to run
-  stages: [train]                     # Options: prepare, train, evaluate, demo
+  stages: [prepare, demo]             # Options: prepare, demo, train, evaluate, analyze
   models: [deepproblog]               # Baseline, DeepProbLog, or both
   # Model names: baseline, deepproblog.
 
@@ -54,6 +54,9 @@ evaluation:                           # Score saved checkpoints
 
 deepproblog:                          # Logic engine settings
   inference: "exact"                 # Exact probabilities from rules
+
+analysis:                             # Summarize saved evaluation results
+  slide_figures_dir: null             # Optional folder for slide PDFs
 
 outputs:                              # Where results are saved
   dir: "outputs"                     # Results root folder
