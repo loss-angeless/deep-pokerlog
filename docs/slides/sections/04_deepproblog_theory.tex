@@ -1,32 +1,51 @@
 \begin{frame}{DeepProbLog: Calculating the outcome of the game}
 	\footnotesize
-	DeepProbLog extends ProbLog with \textbf{neural predicates}: a neural network maps each input tensor to a softmax distribution over mutually exclusive alternatives, forming an \textbf{annotated disjunction (AD)}~[1]. Logic rules then sum probabilities across possible worlds: $P(q)=\sum_{w\models q}P(w)$.
-	
-	\vspace{0.3em}
+	% --- PIPELINE IN ALTO ---
+	\resizebox{\textwidth}{!}{%
+		\begin{tikzpicture}[
+			node distance=0.45cm,
+			box/.style={
+				rectangle, rounded corners=2pt, draw=black!55, fill=gray!6,
+				align=center, font=\scriptsize, inner sep=3.5pt, minimum height=0.82cm
+			},
+			nbox/.style={box, draw=blue!65!black, fill=blue!7},
+			lbox/.style={box, draw=teal!65!black, fill=teal!7},
+			arrow/.style={-{Stealth[length=2mm]}, thick, draw=black!70}
+			]
+			\node[box] (in) {\textbf{1. Input Tensors}\\$C_1, C_2$ (RGB cards)};
+			\node[nbox, right=of in] (nn) {\textbf{2. Neural Predicate (\texttt{suit\_net})}\\CNN + Softmax $\rightarrow$ AD over $\{\heartsuit,\clubsuit,\spadesuit\}$};
+			\node[lbox, right=of nn] (logic) {\textbf{3. Logic Program (\texttt{CardGame.pl})}\\Rules ground worlds into an \textbf{SDD}};
+			\node[box, right=of logic] (prob) {\textbf{4. Exact Inference}\\$P(q) = \sum_{w \models q} P(w)$};
+
+			\draw[arrow] (in) -- (nn);
+			\draw[arrow] (nn) -- (logic);
+			\draw[arrow] (logic) -- (prob);
+		\end{tikzpicture}%
+	}
+
+	\vspace{0.35em}
 	\begin{columns}[T,onlytextwidth]
-		\column{0.46\textwidth}
-		\begin{block}{In this project: \texttt{CardGame.pl}}
+		% --- COLONNA SINISTRA: RUOLO DI DEEPPROBLOG NEL PROGETTO ---
+		\column{0.36\textwidth}
+		\begin{block}{Role of DeepProbLog in this project}
 			\scriptsize
-			\texttt{nn(suit\_net,[X],Y,}\\
-			\texttt{\quad[hearts,clubs,spades]) :: suit(X,Y).}
-			
-			\vspace{0.4em}
-			\begin{itemize}\setlength{\itemsep}{3.5pt}
-				\item \textbf{Perception:} \texttt{suit\_net} predicts dynamic suit probabilities for each image.
-				\item \textbf{Reasoning:} \texttt{beats/2} and \texttt{outcome/3} ground \texttt{play\_game/3} into a propositional formula compiled as an \textbf{SDD}.
-				\item \textbf{Weak Supervision:} SDD evaluates bottom-up from the outcome of the game to the CNN results
-			\end{itemize}
+			\texttt{nn(suit\_net,[X],Y,\ [hearts,clubs,spades])::suit(X,Y).}\\
+
+			\vspace{0.5em}
+			This Neural Predicate bridges our shared PyTorch \texttt{SuitClassifier} (with softmax normalization) and the Prolog rules in \texttt{CardGame.pl}, to associate the probability of a card with a certain suit.
 		\end{block}
-		
-		\column{0.51\textwidth}
+
+		% --- COLONNA DESTRA: ESEMPIO E SDD CON PREDICATI AND / OR ---
+		\column{0.61\textwidth}
 		\begin{block}{Illustrative example}
 			\scriptsize
-			
-			\vspace{0.2em}
-			\textbf{1. Possible worlds (AND $= \times$):}\\[0.15em]
-			\hfill
-			\setlength{\tabcolsep}{4pt}
-			\renewcommand{\arraystretch}{1.0}
+			\textbf{1. Possible worlds ($\text{AND} = \times$)} \hfill
+			{\tiny (\textcolor{blue!75!black}{$\blacksquare$ P1 wins} \;\; \textcolor{gray!80!black}{$\blacksquare$ Draw} \;\; \textcolor{red!75!black}{$\blacksquare$ P2 wins})}
+
+			\vspace{0.25em}
+			\centering
+			\setlength{\tabcolsep}{6pt}
+			\renewcommand{\arraystretch}{1.12}
 			\begin{tabular}{c|ccc}
 				\textbf{C1 \textbackslash{} C2} & $\textcolor{red!75!black}{\heartsuit}$ \textbf{(0.1)} & $\clubsuit$ \textbf{(0.6)} & $\spadesuit$ \textbf{(0.3)} \\
 				\hline
@@ -34,28 +53,39 @@
 				$\clubsuit$ \textbf{(0.2)} & \textcolor{red!75!black}{0.02} & \textcolor{gray!80!black}{0.12} & \textcolor{blue!75!black}{\textbf{0.06}} \\
 				$\spadesuit$ \textbf{(0.1)} & \textcolor{blue!75!black}{\textbf{0.01}} & \textcolor{red!75!black}{0.06} & \textcolor{gray!80!black}{0.03} \\
 			\end{tabular}
-			\hfill\null
-			
-			\vspace{0.25em}
-			\textbf{2. SDD evaluation for \textcolor{blue!75!black}{Player 1} (OR $= +$):}\\[0.15em]
+
+			\vspace{0.35em}
+			\raggedright
+			\textbf{2. Bottom-up SDD evaluation for \textcolor{blue!75!black}{Player 1}:}
+
+			\vspace{0.2em}
 			\begin{columns}[c,onlytextwidth]
-				\column{0.63\textwidth}
+				\column{0.71\textwidth}
+				\centering
 				\resizebox{\linewidth}{!}{%
-					\begin{tabular}{@{}c@{}}
-						\fcolorbox{blue!75!black}{blue!10}{\textbf{OR ($+$)}} \\
-						$\swarrow \qquad\quad \downarrow \qquad\quad \searrow$ \\
-						\begin{tabular}{@{}c@{\;}c@{\;}c@{}}
-							\fcolorbox{black!65}{gray!12}{\textbf{AND ($\times$)}} &
-							\fcolorbox{black!65}{gray!12}{\textbf{AND ($\times$)}} &
-							\fcolorbox{black!65}{gray!12}{\textbf{AND ($\times$)}} \\[0.1em]
-							$(\textcolor{red!75!black}{\heartsuit},\clubsuit): 0.7\!\cdot\!0.6$ &
-							$(\clubsuit,\spadesuit): 0.2\!\cdot\!0.3$ &
-							$(\spadesuit,\textcolor{red!75!black}{\heartsuit}): 0.1\!\cdot\!0.1$
-						\end{tabular}
-					\end{tabular}%
+					\begin{tikzpicture}[
+						or/.style={rectangle, rounded corners=2pt, draw=blue!75!black, fill=blue!12, font=\scriptsize, inner sep=2.5pt},
+						and/.style={rectangle, rounded corners=2pt, draw=black!65, fill=gray!12, font=\tiny, align=center, inner sep=2pt},
+						up/.style={-{Stealth[length=1.5mm]}, draw=black!65}
+						]
+						\node[or] (root) {\textbf{OR ($+$): $\mathbf{0.49}$}};
+						\node[and, below=0.36cm of root] (a2) {\textbf{AND ($\times$): 0.06}\\$(\clubsuit,\spadesuit): 0.2\!\cdot\!0.3$};
+						\node[and, left=0.14cm of a2] (a1) {\textbf{AND ($\times$): 0.42}\\$(\textcolor{red!75!black}{\heartsuit},\clubsuit): 0.7\!\cdot\!0.6$};
+						\node[and, right=0.14cm of a2] (a3) {\textbf{AND ($\times$): 0.01}\\$(\spadesuit,\textcolor{red!75!black}{\heartsuit}): 0.1\!\cdot\!0.1$};
+						\node[font=\tiny, text=black!80, align=center, inner sep=1.5pt, below=0.05cm of a2] {%
+							\textbf{AND:} \texttt{suit(C1,S1), suit(C2,S2)} in \texttt{play\_game/3}\\
+							\textbf{OR:} disjunction of winning \texttt{outcome/3} rules%
+						};
+
+						\draw[up] (a1.north) -- (root.south west);
+						\draw[up] (a2.north) -- (root.south);
+						\draw[up] (a3.north) -- (root.south east);
+					\end{tikzpicture}%
 				}
-				\column{0.37\textwidth}
-				\setlength{\tabcolsep}{2pt}
+
+				\column{0.28\textwidth}
+				\setlength{\tabcolsep}{3pt}
+				\renewcommand{\arraystretch}{1.15}
 				\begin{tabular}{@{}ll@{}}
 					\textcolor{blue!75!black}{\textbf{Player 1:}} & $\mathbf{0.49}$ \\
 					\textcolor{gray!80!black}{\textbf{Draw:}}     & $\mathbf{0.22}$ \\

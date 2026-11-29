@@ -74,38 +74,45 @@ def _load_test(output_dir, fractions, seed):
     return rows
 
 
-def plot_learning(output_dir, fraction, seed, path):
-    """Train/validation accuracy per epoch, one panel per model."""
-    fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.4), sharey=True)
-    for ax, model in zip(axes, MODELS):
-        history = pd.read_csv(_run_dir(output_dir, model, fraction, seed) / "history.csv")
-        best = int(history.loc[history["valid_loss"].idxmin(), "epoch"])
+def plot_learning(output_dir, fractions, seed, path):
+    """Train/validation accuracy per epoch: one row per model, one column per fraction."""
+    fig, axes = plt.subplots(2, len(fractions), figsize=(6.4, 3.3),
+                             sharex=True, sharey=True, squeeze=False)
+    for row, model in enumerate(MODELS):
         color = COLORS[model]
-        ax.plot(history["epoch"], history["train_accuracy"] * 100, color=color,
-                linestyle="--", linewidth=1.3)
-        ax.plot(history["epoch"], history["valid_accuracy"] * 100, color=color,
-                linewidth=1.8, marker="o", markersize=2.5)
-        ax.axvline(best, color="#9AA4AE", linestyle=":", linewidth=1.2)
-        ax.annotate(f"selected: epoch {best}", xy=(best, 31), xytext=(-4, 0),
-                    textcoords="offset points", ha="right", va="bottom",
-                    fontsize=7, color="#56616D")
-        ax.set_title(LABELS[model], color=color, fontweight="bold")
-        ax.set_xlabel("Epoch")
-        ax.set_xticks([1, 5, 10, 15, 20])
-        ax.set_ylim(30, 100)
-    axes[0].set_ylabel("Accuracy (%)")
+        for col, fraction in enumerate(fractions):
+            ax = axes[row, col]
+            history = pd.read_csv(_run_dir(output_dir, model, fraction, seed) / "history.csv")
+            best = int(history.loc[history["valid_loss"].idxmin(), "epoch"])
+            ax.plot(history["epoch"], history["train_accuracy"] * 100, color=color,
+                    linestyle="--", linewidth=1.1)
+            ax.plot(history["epoch"], history["valid_accuracy"] * 100, color=color,
+                    linewidth=1.5, marker="o", markersize=1.8)
+            ax.axvline(best, color="#9AA4AE", linestyle=":", linewidth=1.0)
+            ax.set_xticks([1, 10, 20])
+            ax.set_ylim(30, 100)
+            ax.set_yticks([40, 70, 100])
+            ax.tick_params(labelsize=7)
+            if row == 0:
+                ax.set_title(f"{fraction:.0%} training data")
+            if row == len(MODELS) - 1:
+                ax.set_xlabel("Epoch", fontsize=8)
+        axes[row, 0].set_ylabel(f"{LABELS[model]}\naccuracy (%)", color=color,
+                                fontsize=8, fontweight="bold")
     handles = [
-        plt.Line2D([], [], color="#56616D", linestyle="--", linewidth=1.3, label="train"),
-        plt.Line2D([], [], color="#56616D", linewidth=1.8, marker="o", markersize=2.5,
+        plt.Line2D([], [], color="#56616D", linestyle="--", linewidth=1.1, label="train"),
+        plt.Line2D([], [], color="#56616D", linewidth=1.5, marker="o", markersize=1.8,
                    label="validation"),
+        plt.Line2D([], [], color="#9AA4AE", linestyle=":", linewidth=1.0,
+                   label="selected checkpoint"),
     ]
-    fig.legend(handles=handles, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.07))
-    fig.tight_layout()
+    fig.legend(handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.06))
+    fig.tight_layout(h_pad=0.5, w_pad=0.4)
     return _save(fig, path)
 
 
 def _duration(hours):
-    return f"{hours * 60:.0f} min" if hours < 1 else f"{hours:.1f} h"
+    return f"{hours * 60:.0f}m" if hours < 1 else f"{hours:.1f}h"
 
 
 def plot_accuracy_by_fraction(test, fractions, pairs, path):
@@ -205,7 +212,7 @@ def plot_confusions(test, fractions, path):
 
 
 def export_slide_figures(output_dir, figures_dir, fractions=(0.2, 0.5, 1.0), seed=69,
-                         learning_fraction=1.0, confusion_fractions=(0.2, 1.0)):
+                         confusion_fractions=(0.2, 1.0)):
     """Build every slide figure from saved results and return their paths."""
     output_dir = Path(output_dir)
     figures_dir = Path(figures_dir)
@@ -221,7 +228,7 @@ def export_slide_figures(output_dir, figures_dir, fractions=(0.2, 0.5, 1.0), see
 
     with plt.rc_context(STYLE):
         return {
-            "learning": plot_learning(output_dir, learning_fraction, seed,
+            "learning": plot_learning(output_dir, fractions, seed,
                                       figures_dir / "learning_curves.pdf"),
             "accuracy": plot_accuracy_by_fraction(test, fractions, pairs,
                                                   figures_dir / "accuracy_by_fraction.pdf"),
