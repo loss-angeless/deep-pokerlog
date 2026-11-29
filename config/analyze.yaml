@@ -39,7 +39,7 @@ deepproblog:
   inference: exact
 
 analysis:
-  slide_figures_dir: docs/slides/assets/figures
+  slide_figures_dir: docs/raw/slides/assets/figures
 
 outputs:
   dir: outputs

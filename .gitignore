@@ -26,6 +26,12 @@ src/deep_pokerlog/data/cards-image-datasetclassification/
 /outputs/*
 !/outputs/comparison_v1/
 
+# Presentation sources and assets
+/docs/raw/slides/**
+!/docs/raw/slides/**/
+!/docs/raw/slides/**/*.tex
+!/docs/raw/slides/assets/**
+
 # LaTeX build files in documentation
 /docs/**/*.aux
 /docs/**/*.log
@@ -54,9 +60,6 @@ src/deep_pokerlog/data/cards-image-datasetclassification/
 /docs/**/*.ist
 /docs/**/*.dvi
 /docs/**/*.xdv
-
-# Compiled slide decks (keep PDF figures under assets trackable)
-/docs/slides/*.pdf
 
 # Local source dump helper and generated dump
 /make_dump.py

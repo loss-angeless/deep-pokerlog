@@ -1,0 +1,2 @@
+# Preserve PDF bytes on every platform.
+/docs/**/*.pdf binary
