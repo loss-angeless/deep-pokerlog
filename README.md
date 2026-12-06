@@ -4,7 +4,7 @@
 
 Giuseppe Rudi, Lorenzo Bernardini, Luca Scanga and Eugenio Ielpa
 
-[Final presentation (PDF)](docs/slide.pdf) · [Experiment files](outputs/comparison_v1/README.md)
+[Final presentation (PDF)](docs/slides.pdf) · [Experiment files](outputs/comparison_v1/README.md) · [BatchNorm diagnostic](scripts/README.md)
 
 ## Project goal
 

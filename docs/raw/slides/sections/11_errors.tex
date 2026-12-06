@@ -1,20 +1,25 @@
-\begin{frame}{Error analysis on the test set}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.52\textwidth}
+\begin{frame}[t]
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+      \hspace*{-2mm}\begin{minipage}{\linewidth}
       \centering
-      \includegraphics[height=0.78\textheight]{assets/figures/confusion_matrices.pdf}
-    \column{0.45\textwidth}
-      \begin{block}{Baseline, 20\%}
-        \small Falls back on \emph{draw}:\\
-        85\% of draws correct,\\
-        only 53\% of wins.
-      \end{block}
-      \begin{block}{DeepProbLog}
-        \small Errors spread evenly\\
-        over the three outcomes.
-      \end{block}
-
-      \vspace{0.3em}
-      \scriptsize Row-normalized (\%), 2,000 pairs per class.
+      {\large\bfseries\color{DeepNavy}Which outcomes are confused?}\par\smallskip
+      \begin{tikzpicture}
+        \node[inner sep=0] (matrix) {\includegraphics[height=60mm,keepaspectratio]{assets/figures/confusion_matrices.pdf}};
+      \end{tikzpicture}\par
+      {\tiny Row-normalized percentages; 2,000 pairs per outcome.}
+      \end{minipage}
+    \column{0.40\textwidth}
+      \centering
+      {\normalsize\bfseries\color{DeepNavy}A card linked to shared errors?}\par
+      \vspace{7mm}
+      \includegraphics[height=35mm]{assets/figures/common_hard_two_spades.jpg}\\[2mm]
+      {\small Two of spades: test image}\par\medskip
+      {\LARGE\textcolor{DeepTeal}{\textbf{39 / 43}}}\par\smallskip
+      {\small pairs wrong for both models}\par
+      {\scriptsize 20\% training fraction}\par
   \end{columns}
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[DeepTeal!55,line width=0.5pt] ([xshift=4mm,yshift=6mm]current page.south) -- ([xshift=4mm,yshift=-7mm]current page.north);
+  \end{tikzpicture}
 \end{frame}

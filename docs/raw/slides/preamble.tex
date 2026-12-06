@@ -34,22 +34,8 @@
   neural box/.style={flow box, fill=blue!6},
   logic box/.style={flow box, fill=DeepTeal!9},
   result box/.style={flow box, fill=green!9},
-  detail box/.style={minimum width=60mm, minimum height=7mm, font=\small, inner ysep=2pt},
   flow arrow/.style={-{Stealth[length=1.8mm]}, semithick, draw=DeepNavy!85}
 }
 \newcommand{\timinghardware}{Laptop GPUs: RTX 5060 (training) and RTX 2060 (inference).}
-\newcommand{\projectrepo}{Loss-AngeLesss/deep-pokerlog}
-\newcommand{\projectrepourl}{https://github.com/\projectrepo}
-\newsavebox{\modelpanelbox}
-\newenvironment{modelpanel}{%
-  \setlength{\fboxsep}{4pt}%
-  \setlength{\fboxrule}{0.45pt}%
-  \begin{lrbox}{\modelpanelbox}%
-  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
-}{%
-  \end{minipage}%
-  \end{lrbox}%
-  \noindent\fcolorbox{DeepNavy!40}{DeepTeal!3}{\usebox{\modelpanelbox}}\par
-}
-\newcommand{\pending}[1]{%
-  \begin{block}{To complete}\small #1\end{block}}
+\newcommand{\projectrepo}{Loss-AngeLess/deep-pokerlog}
+\newcommand{\projectrepourl}{https://github.com/loss-angeless/deep-pokerlog}

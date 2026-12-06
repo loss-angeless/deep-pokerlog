@@ -58,6 +58,77 @@ def test_detect_different_test_dataset():
     assert any("test dataset mismatch" in error for error in errors)
 
 
+def test_detect_different_training_csv_for_matching_models():
+    from copy import deepcopy
+
+    root = Path(__file__).resolve().parents[1]
+    experiments = discover_experiments(root / "outputs" / "comparison_v1")
+    modified = deepcopy(experiments)
+    modified[0]["split"]["csv_sha256"]["train"] = "different_training_csv"
+
+    errors = validate_comparability(modified)
+
+    assert any("train dataset mismatch" in error for error in errors)
+
+
+def test_missing_training_csv_hash_cannot_be_compared():
+    from copy import deepcopy
+
+    root = Path(__file__).resolve().parents[1]
+    experiments = discover_experiments(root / "outputs" / "comparison_v1")
+    modified = deepcopy(experiments)
+    modified[0]["split"]["csv_sha256"].pop("train")
+
+    errors = validate_comparability(modified)
+
+    assert any("Missing train CSV hash" in error for error in errors)
+
+
+def test_missing_training_subset_cannot_be_compared():
+    from copy import deepcopy
+
+    root = Path(__file__).resolve().parents[1]
+    experiments = discover_experiments(root / "outputs" / "comparison_v1")
+    modified = deepcopy(experiments)
+    modified[0]["split"].pop("train_indices")
+
+    errors = validate_comparability(modified)
+
+    assert any("Training subset mismatch" in error for error in errors)
+
+
+def test_analysis_resolves_output_from_project_root(tmp_path, monkeypatch):
+    import pandas as pd
+
+    import deep_pokerlog.analysis.comparison as comparison
+    import deep_pokerlog.analysis.visualization as visualization
+    import deep_pokerlog.main as main
+
+    root = tmp_path / "project"
+    root.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    expected = root / "outputs" / "comparison"
+    seen = []
+
+    def fake_comparison(output_dir):
+        seen.append(output_dir)
+        return {"output_dir": output_dir, "aggregated": pd.DataFrame(), "statistics": pd.DataFrame()}
+
+    def fake_plots(output_dir):
+        seen.append(output_dir)
+        return {}
+
+    monkeypatch.setattr(main, "PROJECT_ROOT", root)
+    monkeypatch.setattr(comparison, "run_comparison", fake_comparison)
+    monkeypatch.setattr(visualization, "generate_comparison_plots", fake_plots)
+    monkeypatch.chdir(elsewhere)
+
+    main.run_analysis({"outputs": {"dir": "outputs", "experiment_name": "comparison"}})
+
+    assert seen == [expected, expected]
+
+
 def test_build_comparison_dataframe():
     from deep_pokerlog.analysis.comparison import build_comparison_dataframe
 

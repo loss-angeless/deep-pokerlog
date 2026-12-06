@@ -43,7 +43,7 @@ def run_analysis(config):
     from deep_pokerlog.analysis.visualization import generate_comparison_plots
 
     outputs = config["outputs"]
-    output_dir = Path(outputs["dir"]) / outputs["experiment_name"]
+    output_dir = PROJECT_ROOT / outputs["dir"] / outputs["experiment_name"]
 
     print(f"Analyzing saved experiments in: {output_dir}")
 

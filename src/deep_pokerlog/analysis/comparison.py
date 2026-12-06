@@ -113,8 +113,8 @@ def validate_comparability(experiments):
     Verify that experiments use compatible datasets and subsets.
 
     Validation and test CSV hashes must match across all experiments.
-    Models trained with the same fraction and seed must use
-    exactly the same training indices.
+    Models trained with the same fraction and seed must use the same
+    training CSV and exactly the same training indices.
     """
 
     errors = []
@@ -159,8 +159,22 @@ def validate_comparability(experiments):
             )
 
             if same_experiment:
+                train_hash = current_split.get("csv_sha256", {}).get("train")
+                other_train_hash = other["split"].get("csv_sha256", {}).get("train")
+                if not train_hash or not other_train_hash:
+                    errors.append(
+                        f"Missing train CSV hash for fraction {experiment['fraction']} "
+                        f"and seed {experiment['seed']}."
+                    )
+                elif train_hash != other_train_hash:
+                    errors.append(
+                        f"train dataset mismatch: {experiment['model']} vs {other['model']} "
+                        f"at fraction {experiment['fraction']}."
+                    )
                 if (
-                    current_split.get("train_indices")
+                    not current_split.get("train_indices")
+                    or not other["split"].get("train_indices")
+                    or current_split.get("train_indices")
                     != other["split"].get("train_indices")
                 ):
                     errors.append(

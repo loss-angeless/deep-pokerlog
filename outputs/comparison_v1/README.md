@@ -19,6 +19,6 @@ The [CNN baseline](baseline/) and [DeepProbLog](deepproblog/) each have three ru
 - [`evaluation_test.csv`](evaluation_test.csv) contains the final test scores and inference timings for all six runs.
 - [`results/`](results/) contains metrics by run (`comparison_raw.csv`), summaries by model and fraction (`comparison_aggregated.csv`), paired model differences (`comparison_paired.csv`) and descriptive statistics (`comparison_statistics.csv`).
 - [`results/plots/`](results/plots/) contains accuracy, loss, training stability, confusion and timing plots.
-- [`checkpoint_analysis.md`](checkpoint_analysis.md) explains the training curves and the BatchNorm diagnostic. Use `evaluation_test.csv` for the final test scores.
+- The [BatchNorm diagnostic](diagnostics/batchnorm_validation_seed_69/batchnorm.md) explains the training curves and diagnostic results. The [diagnostic outputs](diagnostics/batchnorm_validation_seed_69/) contain its sampled pairs and predictions. Use `evaluation_test.csv` for the final test scores.
 
 To score the saved checkpoints again, prepare the dataset first and run [`config/evaluate.yaml`](../../config/evaluate.yaml) from the repository root with `python -m deep_pokerlog --config`. Use [`config/analyze.yaml`](../../config/analyze.yaml) to regenerate the comparison from saved evaluations.

@@ -1,8 +1,19 @@
 \begin{frame}[t]{Learning curves}
   \centering
   \makebox[\linewidth][c]{%
-    \includegraphics[width=0.99\paperwidth,height=68.5mm,keepaspectratio]
-      {assets/figures/learning_curves.pdf}}\par
+    \begin{tikzpicture}
+      \node[inner sep=0] (chart) {\includegraphics[width=0.99\paperwidth,height=68.5mm,keepaspectratio]{assets/figures/learning_curves.pdf}};
+      \coordinate (leftA) at ($(chart.south west)!0.106!(chart.south east)$);
+      \coordinate (rightA) at ($(chart.south west)!0.398!(chart.south east)$);
+      \coordinate (leftB) at ($(chart.south west)!0.696!(chart.south east)$);
+      \coordinate (rightB) at ($(chart.south west)!0.997!(chart.south east)$);
+      \coordinate (bottom) at ($(chart.south west)!0.125!(chart.north west)$);
+      \coordinate (top) at ($(chart.south west)!0.905!(chart.north west)$);
+      \draw[red!80!black,line width=0.8pt,rounded corners=1pt]
+        (leftA |- bottom) rectangle (rightA |- top);
+      \draw[red!80!black,line width=0.8pt,rounded corners=1pt]
+        (leftB |- bottom) rectangle (rightB |- top);
+    \end{tikzpicture}}\par
   {\scriptsize
     \makebox[\linewidth][c]{%
       \textbf{Baseline:} train and validation accuracy rise together.%

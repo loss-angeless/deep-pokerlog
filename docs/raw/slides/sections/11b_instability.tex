@@ -1,0 +1,31 @@
+\begin{frame}{Why does DeepProbLog drop at 100\%?}
+  \centering
+  {\small\textcolor{DeepTeal}{Hypothesis: sensitivity to BatchNorm statistics}}\par\medskip
+  \resizebox{0.89\textwidth}{!}{%
+  \begin{tikzpicture}[font=\small,node distance=5mm]
+    \node[flow box] (cards) at (0,0) {\textbf{Training}\\current images};
+    \node[neural box] (batch) at (3.9,0) {\textbf{BatchNorm}\\batch mean + variance};
+    \node[result box] (activation) at (8.6,0) {\textbf{Normalized}\\activations};
+    \node[logic box] (running) at (3.9,-1.7) {\textbf{Running mean + variance}\\stored in checkpoint};
+    \node[flow box] (eval) at (0,-1.7) {\textbf{Evaluation}\\new images};
+    \node[neural box] (evalbn) at (8.6,-1.7) {\textbf{BatchNorm}\\uses stored statistics};
+    \draw[flow arrow] (cards)--(batch);
+    \draw[flow arrow] (batch)--(activation);
+    \draw[flow arrow] (batch)--node[right,font=\scriptsize]{update}(running);
+    \draw[flow arrow] (eval.south) -- ++(0,-0.6) -| (evalbn.south);
+    \draw[flow arrow] (running)--(evalbn);
+  \end{tikzpicture}}\par
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \column{0.60\textwidth}
+      \begin{block}{\footnotesize Diagnostic: same checkpoint, 3,000 validation pairs}
+        \centering\small Accuracy: stored statistics \textbf{70.13\%} \\
+        Accuracy: per-pair statistics \textbf{86.03\%}
+      \end{block}
+    \column{0.38\textwidth}
+      \begin{block}{\footnotesize Hypothesis and next experiment}
+        \small BatchNorm sensitivity? Train with \textbf{GroupNorm} and compare.
+      \end{block}
+  \end{columns}
+  \vfill
+\end{frame}

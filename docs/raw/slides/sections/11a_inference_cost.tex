@@ -1,0 +1,35 @@
+\begin{frame}{Why is DeepProbLog so slow?}
+  \centering
+  \vfill
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[font=\small]
+    \node[flow box] (query) at (1.0,2.5) {\textbf{Query}\\one pair};
+    \node[logic box] (ground) at (4.0,2.5) {\textbf{Ground + compile}\\rules $\to$ circuit};
+    \node[logic box,minimum width=29mm,minimum height=21mm] (sdd) at (7.5,2.5) {};
+    \node[font=\footnotesize\bfseries] at (7.5,3.05) {SDD circuit};
+    \node[circle,draw=DeepTeal,inner sep=1pt,font=\scriptsize] (o) at (7.5,2.52) {$\lor$};
+    \node[circle,draw=DeepTeal,inner sep=1pt,font=\scriptsize] (x1) at (7.0,1.98) {$\land$};
+    \node[circle,draw=DeepTeal,inner sep=1pt,font=\scriptsize] (x2) at (8.0,1.98) {$\land$};
+    \draw[DeepTeal] (o)--(x1) (o)--(x2);
+    \draw[flow arrow] (query) -- (ground);
+    \draw[flow arrow] (ground) -- (sdd);
+
+    \node[neural box] (cnn) at (1.0,0) {\textbf{CNN}\\two cards};
+    \node[neural box] (suits) at (4.0,0) {\textbf{Suit}\\probabilities};
+    \node[logic box] (semiring) at (7.5,0) {\textbf{Graph semiring}\\evaluate circuit};
+    \begin{scope}[on background layer]
+      \node[draw=DeepTeal!55,rounded corners=3pt,fit=(ground)(sdd)(semiring),inner sep=5pt,
+        label={[font=\footnotesize\bfseries,DeepTeal]above:Exact solver}] {};
+    \end{scope}
+    \node[result box] (prob) at (10.4,0) {\textbf{Outcome}\\probabilities};
+    \node[flow box] (loss) at (13.0,0) {\textbf{NLL loss}\\training only};
+    \draw[flow arrow] (cnn)--(suits);
+    \draw[flow arrow] (suits)--(semiring);
+    \draw[flow arrow] (sdd)--(semiring);
+    \draw[flow arrow] (semiring)--(prob);
+    \draw[flow arrow] (prob)--(loss);
+    \draw[-{Stealth[length=2mm]},red!70!black,semithick,dashed] (loss.south) -- ++(0,-0.8) -| (cnn.south);
+    \node[font=\footnotesize,red!70!black,fill=white,inner sep=2pt] at (7,-0.8) {training: gradients through differentiable evaluation};
+  \end{tikzpicture}}\par
+  \vfill
+\end{frame}

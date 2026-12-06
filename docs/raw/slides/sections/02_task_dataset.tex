@@ -1,0 +1,39 @@
+\begin{frame}[t]{The game and the task}
+  \begin{block}{Game rules: three suits}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}c@{\hspace{20mm}}c@{}}
+      \textcolor{red!75!black}{$\heartsuit$} beats $\clubsuit$ & $\clubsuit$ beats $\spadesuit$\\
+      $\spadesuit$ beats \textcolor{red!75!black}{$\heartsuit$} & Same suit: draw
+    \end{tabular}\\[1mm]
+    {\footnotesize Card rank does not affect the outcome.}
+  \end{block}
+  \vspace{1mm}
+  {\footnotesize\textcolor{DeepGray}{Example from the training split}}\par\smallskip
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=4mm]
+    \node[flow box,inner sep=4pt] (cards) {
+      \includegraphics[height=20mm]{assets/figures/086.jpg}\hspace{2mm}%
+      \includegraphics[height=20mm]{assets/figures/083_eight_spades.jpg}
+    };
+    \node[neural box,right=of cards,align=left] (row) {
+      \textbf{Pair row}\\
+      \scriptsize \texttt{six of clubs/086.jpg}\\
+      \scriptsize \texttt{eight of spades/083.jpg}\\
+      \footnotesize Outcome: \texttt{player1}
+    };
+    \node[logic box,right=of row,align=left] (inputs) {
+      \textbf{Model inputs}\\
+      \footnotesize\textbf{DeepProbLog query}\\
+      \scriptsize \texttt{play\_game(tensor(train(i\_x)),}\\
+      \scriptsize \texttt{\hspace{1em}tensor(train(i\_y)), player1)}\\[2pt]
+      \footnotesize\textbf{Baseline item}\\
+      \scriptsize \texttt{(image\_x, image\_y, player1\_index)}
+    };
+    \draw[flow arrow] (cards) -- (row);
+    \draw[flow arrow] (row) -- (inputs);
+  \end{tikzpicture}}\par
+  \vfill
+  \raggedright\scriptsize\href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}{\textcolor{DeepTeal}{Kaggle card images}} \quad\textbar\quad Original splits
+\end{frame}

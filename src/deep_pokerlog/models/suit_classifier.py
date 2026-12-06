@@ -1,4 +1,4 @@
-"""Single-card RGB classifier; outputs suit logits for future DeepProbLog use."""
+"""Single-card RGB classifier that supplies suit logits to DeepProbLog."""
 
 from torch import nn
 
