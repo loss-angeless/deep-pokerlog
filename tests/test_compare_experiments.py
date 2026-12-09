@@ -1,51 +1,40 @@
 import pandas as pd
 
+from deep_pokerlog.analysis import comparison, slide_figures, visualization
 from deep_pokerlog.scripts import compare_experiments
 
 
-def test_main(monkeypatch, tmp_path, capsys):
-    fake_results = {
-        "aggregated": pd.DataFrame({
-            "model": ["baseline"],
-            "fraction": [0.5],
-        }),
-        "statistics": pd.DataFrame({
-            "fraction": [0.5],
-            "metric": ["valid_loss"],
-        }),
-    }
+def test_run_analysis_exports_configured_slide_figures(monkeypatch, tmp_path, capsys):
+    output_dir = tmp_path / "outputs" / "experiment"
+    figures_dir = tmp_path / "figures"
+    calls = []
 
-    fake_plots = {
-        "performance": tmp_path / "performance.png",
-        "loss_comparison": tmp_path / "loss_comparison.png",
-    }
+    def fake_comparison(path):
+        calls.append(("comparison", path))
+        return {"output_dir": path, "aggregated": pd.DataFrame(), "statistics": pd.DataFrame()}
 
-    def fake_run_comparison(output_dir):
-        assert output_dir == tmp_path
-        return fake_results
+    def fake_plots(path):
+        calls.append(("plots", path))
+        return {"performance": path / "performance.png"}
 
-    def fake_generate_comparison_plots(output_dir):
-        assert output_dir == tmp_path
-        return fake_plots
+    def fake_export(path, destination, *, fractions, seed):
+        calls.append(("slides", path, destination, fractions, seed))
+        return {"accuracy": destination / "accuracy.pdf"}
 
-    monkeypatch.setattr(
-        compare_experiments,
-        "run_comparison",
-        fake_run_comparison,
-    )
-    monkeypatch.setattr(
-        compare_experiments,
-        "generate_comparison_plots",
-        fake_generate_comparison_plots,
-    )
+    monkeypatch.setattr(compare_experiments, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(comparison, "run_comparison", fake_comparison)
+    monkeypatch.setattr(visualization, "generate_comparison_plots", fake_plots)
+    monkeypatch.setattr(slide_figures, "export_slide_figures", fake_export)
+    compare_experiments.run_analysis({
+        "outputs": {"dir": "outputs", "experiment_name": "experiment"},
+        "analysis": {"slide_figures_dir": "figures"},
+        "training": {"fractions": [0.2, 1.0]},
+        "project": {"seed": 69},
+    })
 
-    results, plots = compare_experiments.main(tmp_path)
-
-    captured = capsys.readouterr()
-
-    assert results is fake_results
-    assert plots is fake_plots
-    assert "AGGREGATED RESULTS" in captured.out
-    assert "STATISTICAL ANALYSIS" in captured.out
-    assert "GENERATED PLOTS" in captured.out
-    assert "All results saved in:" in captured.out
+    assert calls == [
+        ("comparison", output_dir),
+        ("plots", output_dir),
+        ("slides", output_dir, figures_dir, [0.2, 1.0], 69),
+    ]
+    assert "SLIDE FIGURES" in capsys.readouterr().out

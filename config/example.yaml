@@ -32,7 +32,7 @@ model:                                # Model and hardware settings
     hidden_size: 128                  # Hidden layer width
 
 pipeline:                             # Choose what to run
-  stages: [prepare, demo]             # Options: prepare, demo, train, evaluate, analyze
+  stages: [prepare]                   # Options: prepare, train, evaluate, analyze
   models: [deepproblog]               # Baseline, DeepProbLog, or both
   # Model names: baseline, deepproblog.
 

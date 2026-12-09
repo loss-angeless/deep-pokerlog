@@ -37,14 +37,19 @@ SUMMARY_COLUMNS = (
 
 def evaluation_settings(config):
     """Read the evaluation block, falling back to the training settings."""
+
     evaluation = config.get("evaluation") or {}
     training = config.get("training") or {}
     split = evaluation.get("split", "test")
+
     if split not in SPLITS:
         raise ValueError(f"evaluation.split must be one of {SPLITS}")
+    
     batch_size = evaluation.get("batch_size", training.get("batch_size", 32))
+
     if type(batch_size) is not int or batch_size < 1:
         raise ValueError("evaluation.batch_size must be a positive integer")
+    
     fractions = evaluation.get("fractions", training.get("fractions"))
     if (
         not isinstance(fractions, list) or not fractions
@@ -52,12 +57,15 @@ def evaluation_settings(config):
         or len(set(fractions)) != len(fractions)
     ):
         raise ValueError("evaluation.fractions must contain distinct numbers in (0, 1]")
+    
     warmup = evaluation.get("warmup_batches", 1)
     if type(warmup) is not int or warmup < 0:
         raise ValueError("evaluation.warmup_batches must be a non-negative integer")
+    
     threads = evaluation.get("cpu_threads", training.get("cpu_threads"))
     if threads is not None and (type(threads) is not int or threads < 1):
         raise ValueError("evaluation.cpu_threads must be a positive integer")
+    
     return {
         "split": split, "batch_size": batch_size, "fractions": fractions,
         "save_predictions": bool(evaluation.get("save_predictions", True)),
@@ -75,11 +83,14 @@ def run_directory(config, model_name, fraction):
 
 def find_checkpoints(config, models, fractions):
     """Locate every checkpoint first, so a missing one stops before any work."""
+    
     checkpoints = {
         (model, fraction): run_directory(config, model, fraction) / "best.pt"
         for model in models for fraction in fractions
     }
+
     missing = [path for path in checkpoints.values() if not path.is_file()]
+
     if missing:
         listed = "\n  ".join(str(path) for path in missing)
         raise FileNotFoundError(
@@ -87,6 +98,7 @@ def find_checkpoints(config, models, fractions):
             "Run the train stage for these models and fractions, or check "
             "outputs.experiment_name, project.seed and evaluation.fractions."
         )
+    
     return checkpoints
 
 
@@ -106,6 +118,7 @@ class CachedImages:
 
 def synchronize(device):
     if device.type == "cuda":
+        # Wait for queued GPU work so elapsed wall time includes its execution.
         torch.cuda.synchronize(device)
 
 
@@ -185,6 +198,7 @@ BUILDERS = {"baseline": build_baseline, "deepproblog": build_deepproblog}
 
 
 def evaluate_run(config, device, settings, model_name, fraction, checkpoint_path):
+    
     split = settings["split"]
     _, pairs_dir = get_paths(config)
     csv_path = pairs_dir / f"{split}_pairs.csv"
@@ -201,18 +215,27 @@ def evaluate_run(config, device, settings, model_name, fraction, checkpoint_path
     synchronize(device)
     load_seconds = perf_counter() - started
 
+    # Keep batch indices in dataset order so predictions match the CSV rows.
     batches = list(DataLoader(range(len(targets)), batch_size=settings["batch_size"]))
     probabilities = [None] * len(batches)
+    
     with torch.no_grad():
+        # Keep warm-up predictions for metrics, but exclude their time from timing.
         warmup = min(settings["warmup_batches"], len(batches))
+        
         for i in range(warmup):
             probabilities[i] = predict(model, batches[i].tolist()).cpu()
+        
+        # Synchronize before and after timing because GPU operations can be asynchronous.
         synchronize(device)
         started = perf_counter()
         for i in range(warmup, len(batches)):
             probabilities[i] = predict(model, batches[i].tolist()).cpu()
         synchronize(device)
+        
         inference_seconds = perf_counter() - started
+    
+    # Metrics use every pair, including the warm-up pairs.
     probabilities = torch.cat(probabilities).double()
     predicted = probabilities.argmax(dim=1)
     metrics = summarize(targets, predicted)
@@ -232,18 +255,22 @@ def evaluate_run(config, device, settings, model_name, fraction, checkpoint_path
             "the logic program. Warm-up batches are predicted but not timed."
         ),
     }
+
     runtime = {
         "platform": platform.platform(), "cpu": platform.processor(),
         "cpu_threads": torch.get_num_threads(), "python": platform.python_version(),
         "torch": str(torch.__version__),
     }
+
     if device.type == "cuda":
         runtime.update(gpu=torch.cuda.get_device_name(device), cuda=torch.version.cuda)
+    
     if model_name == "deepproblog":
         runtime["deepproblog"] = version("deepproblog")
 
     out_dir = checkpoint_path.parent / "evaluation" / split
     out_dir.mkdir(parents=True, exist_ok=True)
+    
     context = {
         "model": model_name, "fraction": fraction, "seed": checkpoint["seed"], "split": split,
         "checkpoint": (
@@ -254,8 +281,10 @@ def evaluate_run(config, device, settings, model_name, fraction, checkpoint_path
         "csv_sha256": csv_hash, "outcomes": list(OUTCOMES),
         "evaluated_at_utc": datetime.now(timezone.utc).isoformat(), "runtime": runtime,
     }
+    
     write_json(out_dir / "metrics.json", {**context, **metrics})
     write_json(out_dir / "timing.json", {**context, **timing})
+    
     with (out_dir / "confusion.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(("actual", "predicted", "count"))
@@ -263,12 +292,15 @@ def evaluate_run(config, device, settings, model_name, fraction, checkpoint_path
             (actual, OUTCOMES[j], metrics["confusion"][i][j])
             for i, actual in enumerate(OUTCOMES) for j in range(len(OUTCOMES))
         )
+    
     if settings["save_predictions"]:
         write_predictions(out_dir / "predictions.csv", csv_path, targets, predicted, probabilities)
 
     print(f"{model_name} {fraction:.0%} on {split}: accuracy {metrics['accuracy']:.2%}, "
           f"macro-F1 {metrics['macro_f1']:.4f}, load {load_seconds:.2f}s, "
           f"inference {inference_seconds:.2f}s ({timing['ms_per_pair'] or 0:.3f} ms/pair)", flush=True)
+    
+    
     return {
         "model": model_name, "fraction": float(fraction), "seed": checkpoint["seed"], "split": split,
         "checkpoint_epoch": checkpoint["epoch"], "pairs": metrics["pairs"],
@@ -306,6 +338,7 @@ def write_summary(config, split, rows):
     if path.is_file():
         with path.open(encoding="utf-8", newline="") as file:
             merged = {key(row): row for row in csv.DictReader(file)}
+    # A rerun replaces only the matching model, fraction and seed.
     merged.update({key(row): row for row in rows})
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=SUMMARY_COLUMNS, extrasaction="ignore")
@@ -316,16 +349,24 @@ def write_summary(config, split, rows):
 
 def evaluate(config, device, models):
     """Entry point of the evaluate stage; never trains or changes checkpoints."""
+    
     if not models or any(model not in MODELS for model in models):
         raise ValueError(f"pipeline.models must list models from {MODELS}")
+    
     settings = evaluation_settings(config)
+
     if device.type == "cpu" and settings["cpu_threads"] is not None:
         torch.set_num_threads(settings["cpu_threads"])
+
     checkpoints = find_checkpoints(config, models, settings["fractions"])
     rows = []
+
     for (model, fraction), path in checkpoints.items():
         rows.append(evaluate_run(config, device, settings, model, fraction, path))
+        
         # Write after every run so a crash later keeps the finished results.
         summary = write_summary(config, settings["split"], rows[-1:])
+    
+    
     print(f"Evaluation summary: {summary}", flush=True)
     return rows

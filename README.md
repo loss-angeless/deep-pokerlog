@@ -28,7 +28,7 @@ python -m deep_pokerlog --config config/example.yaml
 
 **NVIDIA GPU (Windows or Linux).** Use [`requirements-cuda.txt`](requirements-cuda.txt) in place of `requirements.txt` to install the CUDA 12.8 builds. Use a compatible NVIDIA driver. With `model.device: auto`, the project uses CUDA when PyTorch detects it.
 
-The example prepares the dataset and runs one demo. The project uses YAML to select the pipeline stages and their settings. See the commented [`config/example.yaml`](config/example.yaml) for the options.
+The example prepares the dataset. The project uses YAML to select the pipeline stages and their settings. See the commented [`config/example.yaml`](config/example.yaml) for the options.
 
 **Experiment configs** · [Train baseline](config/train_baseline_full.yaml) · [Train DeepProbLog](config/train_deepproblog_full.yaml) · [Evaluate checkpoints](config/evaluate.yaml) · [Analyze results](config/analyze.yaml)
 

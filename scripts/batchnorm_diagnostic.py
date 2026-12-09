@@ -27,6 +27,7 @@ DEFAULT_OUTPUT = ROOT / "outputs/comparison_v1/diagnostics/batchnorm_validation_
 
 def outcome_probabilities(suit_x, suit_y):
     """Sum the nine independent suit combinations under the game rules."""
+    # Form the 3 x 3 joint probabilities, then sum combinations for each outcome.
     joint = suit_x.unsqueeze(-1) * suit_y.unsqueeze(-2)
     return torch.stack([
         sum(joint[..., i, j] for i, x in enumerate(SUITS) for j, y in enumerate(SUITS)
@@ -39,8 +40,22 @@ def use_pair_statistics(classifier):
     """Use statistics of each two-card input without changing running buffers."""
     for module in classifier.modules():
         if isinstance(module, nn.modules.batchnorm._BatchNorm):
+            # Use this pair's batch statistics without updating saved running values.
             module.train()
             module.track_running_stats = False
+
+
+def pair_probabilities(classifier, row, images, cached):
+    pair = torch.stack([cached[images.image_indices[row[key]]] for key in ("image_x", "image_y")])
+    suits = classifier(pair).softmax(-1)
+    return outcome_probabilities(suits[0], suits[1])
+
+
+def check_solver(direct, exact):
+    torch.testing.assert_close(direct, exact, atol=2e-6, rtol=2e-6)
+    if not torch.equal(direct.argmax(-1), exact.argmax(-1)):
+        raise ValueError("Exact solver and direct calculation select different outcomes")
+    return (direct - exact).abs().max().item()
 
 
 def parse_args():
@@ -64,6 +79,7 @@ def main():
     torch.set_num_threads(args.threads)
     device = torch.device("cuda" if args.device == "auto" and torch.cuda.is_available()
                           else "cpu" if args.device == "auto" else args.device)
+    # Load the checkpoint and verify the validation data.
     checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=True)
     if checkpoint.get("model") != "deepproblog" or tuple(checkpoint.get("outcomes", ())) != OUTCOMES:
         raise ValueError("Unexpected checkpoint model or outcome order")
@@ -77,6 +93,7 @@ def main():
     dataset = CardPairDataset("valid", raw_dir, pairs_dir, config["model"]["cnn"]["input_size"])
     if args.count > len(dataset):
         raise ValueError(f"Requested {args.count} pairs, but only {len(dataset)} are available")
+    # Select pairs once and cache their images for both evaluations.
     indices = sorted(random.Random(args.seed).sample(range(len(dataset)), args.count))
     rows = dataset.dataset.iloc[indices].to_dict(orient="records")
     if any(row["image_x"] == row["image_y"] for row in rows):
@@ -87,6 +104,7 @@ def main():
 
     classifier = SuitClassifier.from_config(config).to(device)
     classifier.load_state_dict(checkpoint["model_state_dict"])
+    # Start with the running statistics stored in the checkpoint.
     classifier.eval()
 
     # Check the nine-combination formula against the project's exact solver.
@@ -99,25 +117,17 @@ def main():
         x = torch.stack([cached[images.image_indices[r["image_x"]]] for r in exact_rows])
         y = torch.stack([cached[images.image_indices[r["image_y"]]] for r in exact_rows])
         direct = outcome_probabilities(classifier(x).softmax(-1), classifier(y).softmax(-1)).cpu()
-    torch.testing.assert_close(direct, exact, atol=2e-6, rtol=2e-6)
-    if not torch.equal(direct.argmax(-1), exact.argmax(-1)):
-        raise ValueError("Exact solver and direct calculation select different outcomes")
-    exact_max_diff = (direct - exact).abs().max().item()
+    exact_max_diff = check_solver(direct, exact)
 
     # Also verify that the solver uses the two-card BatchNorm setting as intended.
     use_pair_statistics(classifier)
     with torch.no_grad():
         pair_exact = predict_outcome_batch(logic_model, dataset, verify_indices, device).cpu()
-        pair_direct = []
-        for row in exact_rows:
-            pair = torch.stack([cached[images.image_indices[row[k]]] for k in ("image_x", "image_y")])
-            suits = classifier(pair).softmax(-1)
-            pair_direct.append(outcome_probabilities(suits[0], suits[1]).cpu())
-        pair_direct = torch.stack(pair_direct)
-    torch.testing.assert_close(pair_direct, pair_exact, atol=2e-6, rtol=2e-6)
-    if not torch.equal(pair_direct.argmax(-1), pair_exact.argmax(-1)):
-        raise ValueError("Exact solver and direct calculation disagree with pair statistics")
-    pair_exact_max_diff = (pair_direct - pair_exact).abs().max().item()
+        pair_direct = torch.stack([
+            pair_probabilities(classifier, row, images, cached).cpu() for row in exact_rows
+        ])
+    pair_exact_max_diff = check_solver(pair_direct, pair_exact)
+    # Restore normal evaluation before calculating the full stored-statistics result.
     classifier.eval()
     for module in classifier.modules():
         if isinstance(module, nn.modules.batchnorm._BatchNorm):
@@ -137,12 +147,11 @@ def main():
         use_pair_statistics(classifier)
         pair_predictions = []
         for position, row in enumerate(rows, 1):
-            pair = torch.stack([cached[images.image_indices[row[k]]] for k in ("image_x", "image_y")])
-            suits = classifier(pair).softmax(-1)
-            pair_predictions.append(int(outcome_probabilities(suits[0], suits[1]).argmax().item()))
+            pair_predictions.append(int(pair_probabilities(classifier, row, images, cached).argmax().item()))
             if position % 500 == 0 or position == len(rows):
                 print(f"Pair-statistics evaluation: {position}/{len(rows)}", flush=True)
 
+    # Save the predictions and all information needed to reproduce the sample.
     targets = [OUTCOMES.index(row["outcome"]) for row in rows]
     stored_correct = sum(p == y for p, y in zip(stored_predictions, targets, strict=True))
     pair_correct = sum(p == y for p, y in zip(pair_predictions, targets, strict=True))

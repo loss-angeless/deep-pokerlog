@@ -13,11 +13,15 @@ from deep_pokerlog.training.epoch_metrics import EpochMetrics
 
 
 def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_label=None, on_batch=None):
+    # Each loader batch contains two image tensors (B, 3, H, W) and B outcome labels.
+    # Pass an optimizer for training; use None for validation.
     training = optimizer is not None
+    # Training enables dropout and BatchNorm updates; validation uses eval mode.
     model.train(training)
     metrics = EpochMetrics(on_batch)
     with (
         tqdm(loader, desc=progress_label, unit="batch", ascii=True, disable=None) as batches,
+        # Validation needs predictions but no gradient graph.
         torch.set_grad_enabled(training),
     ):
         for x, y, targets in batches:
@@ -25,6 +29,7 @@ def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_labe
             if training:
                 optimizer.zero_grad(set_to_none=True)
             logits = model(x, y)
+            # Cross-entropy receives raw outcome logits and integer targets.
             loss = criterion(logits, targets)
             metrics.update(loss, logits.argmax(dim=1), targets)
             if training:
@@ -34,21 +39,29 @@ def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_labe
 
 
 def train_baseline(config, device):
+
     validate_training_settings(config, device)
+
     training = config["training"]
     batch_size = training["batch_size"]
     seed = config["project"]["seed"]
+
     raw_dir, pairs_dir = get_paths(config)
+
     image_size = config["model"]["cnn"]["input_size"]
     train = BaselinePairDataset("train", raw_dir, pairs_dir, image_size)
     valid = BaselinePairDataset("valid", raw_dir, pairs_dir, image_size)
+    
     valid_loader = DataLoader(valid, batch_size=batch_size)
 
     def build_run(indices):
+
+        # Shuffle only the selected training rows with the run's seed.
         train_loader = DataLoader(
             Subset(train, indices), batch_size=batch_size, shuffle=True,
             generator=torch.Generator().manual_seed(seed),
         )
+        
         model = BaselineNet.from_config(config).to(device)
         optimizer = torch.optim.Adam(model.parameters(), lr=training["learning_rate"])
         criterion = nn.CrossEntropyLoss()

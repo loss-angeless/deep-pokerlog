@@ -223,13 +223,11 @@ def test_main_prepares_once_then_exits_without_regenerating(config, downloader, 
     from deep_pokerlog import main as app
 
     config["project"].update(name="Test project", team="Test team")
+    config["pipeline"] = {"stages": ["prepare"]}
     monkeypatch.setattr(app, "load_config", lambda: config)
     app.main()
     messages = capsys.readouterr().out
     assert "Dataset ready" in messages
-    assert "Baseline initialized" in messages
-    assert "Suit classifier initialized" in messages
-    assert "DeepProbLog connected: P(player1)=" in messages
     _, output = dataset.get_paths(config)
     mtimes = {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
 
@@ -241,6 +239,27 @@ def test_main_prepares_once_then_exits_without_regenerating(config, downloader, 
     assert "Dataset already complete" in capsys.readouterr().out
     assert len(downloader) == 1
     assert mtimes == {path.name: path.stat().st_mtime_ns for path in output.iterdir()}
+
+
+def test_analysis_does_not_require_models(config, monkeypatch):
+    from deep_pokerlog import main as app
+    from deep_pokerlog.scripts import compare_experiments
+
+    config["project"].update(name="Test project", team="Test team")
+    config["pipeline"] = {"stages": ["analyze"]}
+    calls = []
+    monkeypatch.setattr(compare_experiments, "run_analysis", lambda selected: calls.append(selected))
+    app.main(config)
+    assert calls == [config]
+
+
+@pytest.mark.parametrize("stage", ["train", "evaluate"])
+def test_training_and_evaluation_require_models(config, stage):
+    from deep_pokerlog import main as app
+
+    config["pipeline"] = {"stages": [stage]}
+    with pytest.raises(ValueError, match="pipeline.models"):
+        app.main(config)
 
 
 def test_main_trains_both_models_on_the_same_pairs(config, downloader, monkeypatch, tmp_path):
@@ -338,18 +357,20 @@ def test_package_entry_point_from_another_directory(config, source, tmp_path):
     shutil.copytree(package, root / "src/deep_pokerlog", ignore=shutil.ignore_patterns("__pycache__"))
     (root / "config").mkdir()
     config["project"].update(name="CLI project", team="CLI team")
+    config["pipeline"] = {"stages": ["prepare"]}
     (root / "config/config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
     stub = root / "src/kagglehub.py"
     stub.write_text(f"def dataset_download(kaggle_id):\n    return {str(source)!r}\n", encoding="utf-8")
     env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONDONTWRITEBYTECODE="1")
-    first = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
+    missing_config = subprocess.run([sys.executable, "-m", "deep_pokerlog"], cwd=tmp_path,
+                                    env=env, capture_output=True, text=True, timeout=30)
+    assert missing_config.returncode != 0
+    assert "select a YAML file with --config" in missing_config.stderr
+    first = subprocess.run([sys.executable, "-m", "deep_pokerlog", "--config", str(root / "config/config.yaml")], cwd=tmp_path,
                            env=env, capture_output=True, text=True, timeout=30)
     assert first.returncode == 0, first.stderr
     assert "Saved 12 pairs" in first.stdout
     assert "Dataset ready" in first.stdout
-    assert "Baseline initialized" in first.stdout
-    assert "Suit classifier initialized" in first.stdout
-    assert "DeepProbLog connected: P(player1)=" in first.stdout
     stub.write_text("raise RuntimeError('Download must not be called again')\n", encoding="utf-8")
     config["project"]["name"] = "Alternate CLI project"
     config["pipeline"] = {"stages": ["prepare"]}

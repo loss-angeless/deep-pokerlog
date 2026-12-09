@@ -7,6 +7,7 @@ from deep_pokerlog.game import OUTCOMES
 
 def confusion_matrix(targets, predicted, classes=len(OUTCOMES)):
     """Return counts with actual outcomes as rows and predictions as columns."""
+    # Inputs are equally sized sequences of integer labels from 0 to classes - 1.
     targets = torch.as_tensor(targets, dtype=torch.long).flatten().cpu()
     predicted = torch.as_tensor(predicted, dtype=torch.long).flatten().cpu()
     if targets.shape != predicted.shape:
@@ -15,6 +16,7 @@ def confusion_matrix(targets, predicted, classes=len(OUTCOMES)):
         min(targets.min(), predicted.min()) < 0 or max(targets.max(), predicted.max()) >= classes
     ):
         raise ValueError(f"Labels must be integers in [0, {classes})")
+    # Count each (actual, predicted) pair using one flattened matrix index.
     cells = targets * classes + predicted
     return torch.bincount(cells, minlength=classes ** 2).reshape(classes, classes)
 
@@ -32,6 +34,7 @@ def per_class_scores(confusion):
     correct = confusion.diag()
     predicted = confusion.sum(dim=0)
     actual = confusion.sum(dim=1)
+    # Clamp empty denominators so classes with no examples receive zero.
     precision = correct / predicted.clamp_min(1)
     recall = correct / actual.clamp_min(1)
     f1 = 2 * correct / (predicted + actual).clamp_min(1)

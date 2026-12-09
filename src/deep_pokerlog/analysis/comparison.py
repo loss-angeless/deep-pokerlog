@@ -266,6 +266,7 @@ def aggregate_comparison(df):
         aggregation[f"{metric}_mean"] = (metric, "mean")
         aggregation[f"{metric}_std"] = (metric, "std")
 
+    # Summarize repeated seeds separately for each model and fraction.
     return (
         df.groupby(["model", "fraction"])
         .agg(**aggregation)
@@ -307,6 +308,7 @@ def build_paired_comparison(df):
         .copy()
     )
 
+    # Compare only runs that share both the training fraction and the seed.
     paired = baseline.merge(
         deepproblog,
         on=["fraction", "seed"],
@@ -321,6 +323,7 @@ def build_paired_comparison(df):
         result[f"baseline_{metric}"] = paired[f"{metric}_baseline"]
         result[f"deepproblog_{metric}"] = paired[f"{metric}_deepproblog"]
 
+        # A positive delta means the DeepProbLog value is higher.
         result[f"delta_{metric}"] = (
             paired[f"{metric}_deepproblog"]
             - paired[f"{metric}_baseline"]
@@ -375,6 +378,7 @@ def analyze_paired_comparison(df):
 
             mean_delta = float(differences.mean())
 
+            # One matched seed gives a difference, but not a sample standard deviation.
             if n < 2:
                 std_delta = float("nan")
                 ci_lower = float("nan")
@@ -391,6 +395,7 @@ def analyze_paired_comparison(df):
                     p_value = 1.0 if mean_delta == 0 else 0.0
 
                 else:
+                    # Use paired differences to estimate a 95% t-interval around the mean.
                     standard_error = std_delta / (n ** 0.5)
 
                     critical_value = t.ppf(
@@ -403,6 +408,7 @@ def analyze_paired_comparison(df):
                     ci_lower = mean_delta - margin
                     ci_upper = mean_delta + margin
 
+                    # Test whether the mean paired difference is zero.
                     test_result = ttest_1samp(
                         differences,
                         popmean=0.0

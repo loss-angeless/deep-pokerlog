@@ -12,10 +12,13 @@ class CardPairDataset(Dataset):
     """Create one ground play_game/3 query for every row in a pair CSV."""
 
     def __init__(self, subset, raw_dir, pairs_dir, image_size=128, transform=None):
+        # subset is train, valid or test; pairs_dir contains that split's pair CSV.
+        # raw_dir contains the images referenced by the CSV.
         self.key_subset = subset
         self.dataset = read_pair_rows(pairs_dir, subset)
         rows = self.dataset.to_dict(orient="records")
 
+        # DeepProbLog resolves query image indices through this split-specific source.
         self.tensor_source = load_card_image_source(
             subset,
             raw_dir,
@@ -29,6 +32,7 @@ class CardPairDataset(Dataset):
         return len(self.dataset)
 
     def to_query(self, i: int) -> Query:
+        # i is a row index; return play_game(image_x, image_y, outcome).
         if i < 0 or i >= len(self):
             raise IndexError(i)
         row = self.dataset.iloc[i]
@@ -43,6 +47,7 @@ class CardPairDataset(Dataset):
         )
         # Outcomes are Prolog atoms, so represent them as Terms rather than strings.
         label = Term(row["outcome"])
+        # The target label is part of the training query; prediction can leave it open.
         term = Term("play_game", image_x, image_y, label)
         return Query(term)
 

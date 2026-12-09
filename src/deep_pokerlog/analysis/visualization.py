@@ -192,6 +192,7 @@ def _plot_paired_differences(paired, plots_dir):
         ):
             delta_column = f"delta_{metric}"
 
+            # Average the matched model differences separately for each fraction.
             summary = (
                 paired.groupby("fraction")[delta_column]
                 .agg(["mean", "std", "count"])
@@ -363,6 +364,7 @@ def generate_comparison_plots(output_dir):
     _plot_loss(aggregated, plots_dir)
     _plot_paired_differences(paired, plots_dir)
     _plot_training_stability(raw, aggregated, plots_dir)
+    
     learning_curves_generated = _plot_learning_curves(output_dir,plots_dir)
     confusion_matrices_generated = _plot_confusion_matrices(output_dir,plots_dir)
     timing_generated = _plot_timing_comparison(output_dir,plots_dir)
@@ -409,6 +411,7 @@ def _plot_learning_curves(output_dir, plots_dir):
                 f"Missing columns in {history_path}: {sorted(missing)}"
             )
 
+        # Recover model, fraction and seed from the saved run's folder structure.
         model = history_path.parents[2].name
         fraction_name = history_path.parents[1].name
         seed = history_path.parent.name
@@ -514,6 +517,7 @@ def _plot_confusion_matrices(output_dir, plots_dir):
                 f"Missing columns in {path}: {sorted(missing)}"
             )
 
+        # Convert saved (actual, predicted, count) rows back into a matrix.
         matrix = confusion.pivot(
             index="actual",
             columns="predicted",
@@ -522,6 +526,7 @@ def _plot_confusion_matrices(output_dir, plots_dir):
 
         classes = ["player1", "draw", "player2"]
 
+        # Keep the same outcome order in every plot, including absent classes.
         matrix = matrix.reindex(
             index=classes,
             columns=classes,

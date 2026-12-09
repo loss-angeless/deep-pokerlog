@@ -83,6 +83,7 @@ def plot_learning(output_dir, fractions, seed, path):
         for col, fraction in enumerate(fractions):
             ax = axes[row, col]
             history = pd.read_csv(_run_dir(output_dir, model, fraction, seed) / "history.csv")
+            # The vertical marker shows the epoch selected by minimum validation loss.
             best = int(history.loc[history["valid_loss"].idxmin(), "epoch"])
             ax.plot(history["epoch"], history["train_accuracy"] * 100, color=color,
                     linestyle="--", linewidth=1.1)
@@ -152,6 +153,7 @@ def plot_cost(output_dir, test, fractions, seed, path):
         hours = []
         for fraction in fractions:
             history = pd.read_csv(_run_dir(output_dir, model, fraction, seed) / "history.csv")
+            # The plot reports the total time for both phases across all epochs.
             seconds = history["train_seconds"].sum() + history["valid_seconds"].sum()
             hours.append(seconds / 3600)
         bars = left.bar(x + offset, hours, width, color=COLORS[model], label=LABELS[model])
@@ -189,6 +191,7 @@ def plot_confusions(test, fractions, path):
         for col, model in enumerate(MODELS):
             ax = axes[row, col]
             matrix = np.asarray(test[(model, fraction)]["metrics"]["confusion"], dtype=float)
+            # Each row represents one actual outcome and sums to 100%.
             percent = matrix / matrix.sum(axis=1, keepdims=True) * 100
             ax.imshow(percent, cmap="Blues" if model == "baseline" else "BuGn",
                       vmin=0, vmax=100)

@@ -21,9 +21,11 @@ class EpochMetrics:
             raise RuntimeError(f"Non-finite loss in batch {self.batch + 1}")
         pair_count = targets.numel()
         classes = len(OUTCOMES)
+        # Flatten (true class, predicted class) into one index for bincount.
         cells = (targets * classes + predicted).cpu()
         counts = torch.bincount(cells, minlength=classes ** 2).reshape(classes, classes)
         self.confusion += counts
+        # Weight batch means by their sizes, including a smaller final batch.
         self.loss_sum += batch_loss * pair_count
         self.pairs_seen += pair_count
         self.batch += 1

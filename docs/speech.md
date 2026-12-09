@@ -46,6 +46,8 @@ Both models learn from outcome labels. DeepProbLog uses negative log-likelihood 
 
 We trained each model using twenty, fifty and one hundred percent of the training pairs: six runs in total. Both models used the same pairs for each fraction, while validation and test remained unchanged.
 
+We sampled the training pairs from around thirty-two million possible pairs to keep the computational cost manageable.
+
 The run settings and evaluation metrics are shown here. Note that we used two different laptop GPUs. 
 
 ## Slide 6 — Test accuracy
@@ -93,6 +95,8 @@ The CNN gives suit probabilities. The graph semiring uses them to evaluate the c
 
 This additional work, including exact logical inference, helps explain why our DeepProbLog approach is slower.
 
+The CNN runs on the GPU, while query processing and circuit construction use the CPU. Coordinating these steps can add overhead.
+
 ## Slide 11 — Why does DeepProbLog drop at 100%?
 
 **1m 10s**
@@ -108,9 +112,11 @@ This suggests sensitivity, but does not prove the cause of the drop. A future ex
 
 To conclude, our main findings are these: with less training data, DeepProbLog is more accurate. With more data, the baseline is more accurate. DeepProbLog is also slower in our experiments.
 
-Our experiment has two main limitations: we have one seed per setting, and validation and test each reuse only one hundred and ninety-five distinct images across many pairs.
+Our experiment uses one sampled training set and one seed per setting. Validation and test each reuse only one hundred and ninety-five distinct images across many pairs.
 
-Further work could include testing GroupNorm, as mentioned before, and repeating the comparison with more seeds.
+Further work could include testing GroupNorm, as mentioned before, and repeating the comparison with more seeds and more training pairs to see whether the results change.
+
+We could also measure the possible CPU-GPU overhead in DeepProbLog. We have not measured its contribution yet.
 
 ## Slide 13 — Thank you
 

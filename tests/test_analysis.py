@@ -102,7 +102,7 @@ def test_analysis_resolves_output_from_project_root(tmp_path, monkeypatch):
 
     import deep_pokerlog.analysis.comparison as comparison
     import deep_pokerlog.analysis.visualization as visualization
-    import deep_pokerlog.main as main
+    import deep_pokerlog.scripts.compare_experiments as analysis
 
     root = tmp_path / "project"
     root.mkdir()
@@ -119,12 +119,12 @@ def test_analysis_resolves_output_from_project_root(tmp_path, monkeypatch):
         seen.append(output_dir)
         return {}
 
-    monkeypatch.setattr(main, "PROJECT_ROOT", root)
+    monkeypatch.setattr(analysis, "PROJECT_ROOT", root)
     monkeypatch.setattr(comparison, "run_comparison", fake_comparison)
     monkeypatch.setattr(visualization, "generate_comparison_plots", fake_plots)
     monkeypatch.chdir(elsewhere)
 
-    main.run_analysis({"outputs": {"dir": "outputs", "experiment_name": "comparison"}})
+    analysis.run_analysis({"outputs": {"dir": "outputs", "experiment_name": "comparison"}})
 
     assert seen == [expected, expected]
 

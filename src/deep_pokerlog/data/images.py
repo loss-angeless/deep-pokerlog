@@ -14,6 +14,7 @@ from deep_pokerlog.game import SUITS
 
 def _relative_image_path(value: str, split: str) -> Path:
     path = Path(value)
+    # Only paths inside the requested split are valid pair-CSV entries.
     if (
         path.is_absolute()
         or ".." in path.parts
@@ -21,6 +22,7 @@ def _relative_image_path(value: str, split: str) -> Path:
         or path.parts[0] != split
     ):
         raise ValueError(f"Expected a relative {split} image path, got {value!r}")
+    
     return path
 
 
@@ -38,9 +40,12 @@ class CardImageDataset(Dataset):
         self.transform = transform
 
     def __getitem__(self, index):
+        # index identifies one image; return its tensor and suit label.
+        # The default transform produces (3, image_size, image_size), usually (3, 128, 128).
         index = int(index)
         value = self.image_paths[index]
         image_path = (self.raw_dir / _relative_image_path(value, self.split)).resolve()
+        
         try:
             image_path.relative_to(self.raw_dir)
         except ValueError as error:
@@ -48,6 +53,7 @@ class CardImageDataset(Dataset):
                 f"Image path escapes the dataset directory: {value!r}"
             ) from error
 
+        # Convert every source image to RGB before resizing and tensor conversion.
         with Image.open(image_path) as image:
             tensor = self.transform(image.convert("RGB"))
         return tensor, self.suit_labels[index]
@@ -87,38 +93,51 @@ def load_card_images(
     subset, raw_dir, rows, image_size=128, transform=None
 ) -> CardImageDataset:
     """Build the indexed image dataset from a split's pair rows."""
+
+    # rows contains pair dictionaries with image_x, image_y, suit_x and suit_y.
+    # subset identifies the split; raw_dir contains the split image folders.
     if not isinstance(image_size, int) or isinstance(image_size, bool) or image_size <= 0:
         raise ValueError("image_size must be a positive integer")
 
+    # Deduplicate images used in multiple pairs and check their suit labels agree.
     suit_by_path = {}
     for row in rows:
+
         if row["suit_x"] not in SUITS or row["suit_y"] not in SUITS:
             raise ValueError(f"Invalid suit labels in the {subset} pair data")
+        
         for image_column, suit_column in (
             ("image_x", "suit_x"),
             ("image_y", "suit_y"),
         ):
+            
             image_path = row[image_column]
             _relative_image_path(image_path, subset)
+
             suit = row[suit_column]
             if image_path in suit_by_path and suit_by_path[image_path] != suit:
                 raise ValueError(
                     f"Image {image_path!r} has conflicting suit labels "
                     f"in the {subset} pair data"
                 )
+            
             suit_by_path[image_path] = suit
 
     raw_dir = Path(raw_dir).resolve()
+
     # One stable, split-local index lets different pairs reuse the same card.
     image_paths = tuple(sorted(suit_by_path))
+
     for value in image_paths:
         full_path = (raw_dir / _relative_image_path(value, subset)).resolve()
+        
         try:
             full_path.relative_to(raw_dir)
         except ValueError as error:
             raise ValueError(
                 f"Image path escapes the dataset directory: {value!r}"
             ) from error
+        
         if not full_path.is_file():
             raise FileNotFoundError(
                 f"Image referenced by the {subset} pair data does not exist: {full_path}"
