@@ -1,7 +1,8 @@
 \begin{frame}{Two approaches to the same task}
   \centering
-  \resizebox{\textwidth}{!}{%
-  \begin{tikzpicture}[node distance=4mm]
+  \begin{teamdiagram}
+    \resizebox{.95\textwidth}{!}{%
+    \begin{tikzpicture}[node distance=4mm]
     \node[flow box,minimum width=24mm] (cards) {\textbf{Two cards}\\P1 \textcolor{red!75!black}{$\heartsuit$} \quad P2 $\clubsuit$};
     \node[neural box,right=of cards,minimum width=25mm] (cnn) {\textbf{CNN encoder}\\shared per pair};
     \node[logic box,right=8mm of cnn,yshift=11mm,minimum width=27mm] (suit) {\textbf{Suit probabilities}\\3 per card};
@@ -17,9 +18,10 @@
     \draw[flow arrow] (rules.east) -- ++(3mm,0) |- (out.west);
     \draw[flow arrow] (mlp.east) -- ++(3mm,0) |- (out.west);
     \node[font=\footnotesize\bfseries,DeepTeal,above=1mm of suit] {DeepProbLog};
-    \node[font=\footnotesize\bfseries,blue!70!black,below=1mm of join] {CNN baseline};
-  \end{tikzpicture}}
-  \medskip
+    \node[font=\footnotesize\bfseries,SeriesA,below=1mm of join] {CNN baseline};
+  \end{tikzpicture}}%
+  \end{teamdiagram}
+  \vspace{1.4mm}
   {\small Example target: \textcolor{red!75!black}{$\heartsuit$} beats $\clubsuit$ $\Rightarrow$ \textbf{Player 1 wins}}\par
   \vfill
   \begin{columns}[T,onlytextwidth]

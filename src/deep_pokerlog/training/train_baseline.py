@@ -40,6 +40,7 @@ def run_epoch(model, loader, criterion, device, optimizer=None, *, progress_labe
 
 def train_baseline(config, device):
 
+    # check only if the config yaml are correct
     validate_training_settings(config, device)
 
     training = config["training"]

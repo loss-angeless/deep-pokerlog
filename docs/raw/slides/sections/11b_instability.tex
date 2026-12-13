@@ -1,8 +1,9 @@
 \begin{frame}{Why does DeepProbLog drop at 100\%?}
   \centering
   {\small\textcolor{DeepTeal}{Hypothesis: sensitivity to BatchNorm statistics}}\par\medskip
-  \resizebox{0.89\textwidth}{!}{%
-  \begin{tikzpicture}[font=\small,node distance=5mm]
+  \begin{teamdiagram}
+    \resizebox{0.89\textwidth}{!}{%
+    \begin{tikzpicture}[font=\small,node distance=5mm]
     \node[flow box] (cards) at (0,0) {\textbf{Training}\\current images};
     \node[neural box] (batch) at (3.9,0) {\textbf{BatchNorm}\\batch mean + variance};
     \node[result box] (activation) at (8.6,0) {\textbf{Normalized}\\activations};
@@ -14,7 +15,8 @@
     \draw[flow arrow] (batch)--node[right,font=\scriptsize]{update}(running);
     \draw[flow arrow] (eval.south) -- ++(0,-0.6) -| (evalbn.south);
     \draw[flow arrow] (running)--(evalbn);
-  \end{tikzpicture}}\par
+  \end{tikzpicture}}%
+  \end{teamdiagram}
   \medskip
   \begin{columns}[T,onlytextwidth]
     \column{0.60\textwidth}

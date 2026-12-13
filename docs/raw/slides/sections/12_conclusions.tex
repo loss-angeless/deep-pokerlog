@@ -1,4 +1,12 @@
+\begingroup
+\setbeamertemplate{itemize item}{\raisebox{.18ex}{\scriptsize\color{PennyTeal}$\bullet$}}
+\setbeamertemplate{block begin}{%
+  \par\vspace{1.4mm}{\color{PennyTeal}\bfseries\teamsubtitle\insertblocktitle\par}%
+  \vspace{.8mm}\ignorespaces}
+\setbeamertemplate{block end}{\par\vspace{1.4mm}}
 \begin{frame}{Conclusions and limitations}
+  \fontsize{10}{12}\selectfont
+  \vspace{1mm}
   \begin{block}{Findings}
     \begin{itemize}
       \item Little data (20\%): \textbf{DeepProbLog} is more accurate
@@ -8,20 +16,20 @@
     \end{itemize}
   \end{block}
 
-  \begin{block}{Limits}
+  \vspace{.6mm}\begin{block}{Limits}
     \begin{itemize}
       \item One sampled training set; one seed
       \item 195 distinct card images in each validation and test split
     \end{itemize}
   \end{block}
 
-  \begin{block}{Next steps}
+  \vspace{.6mm}\begin{block}{Next steps}
     Repeat the comparison with more seeds and training pairs.\\
     Measure possible CPU--GPU coordination overhead.
   \end{block}
 
   \vfill
-  \scriptsize
+  \vspace{1mm}\teamurl
   \href{https://papers.nips.cc/paper_files/paper/2018/hash/dc5d637ed5e62c36ecb73b654b05ba2a-Abstract.html}
     {\textcolor{DeepTeal}{DeepProbLog (Manhaeve et al., NeurIPS 2018)}}\enspace\textbar\enspace
   \href{https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification}%
@@ -29,3 +37,4 @@
   \enspace\textbar\enspace
   \href{\projectrepourl}{\textcolor{DeepTeal}{GitHub}}
 \end{frame}
+\endgroup

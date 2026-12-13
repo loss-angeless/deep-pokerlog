@@ -1,8 +1,9 @@
 \begin{frame}{Why is DeepProbLog so slow?}
   \centering
   \vfill
-  \resizebox{0.98\textwidth}{!}{%
-  \begin{tikzpicture}[font=\small]
+  \begin{teamdiagram}
+    \resizebox{0.98\textwidth}{!}{%
+    \begin{tikzpicture}[font=\small]
     \node[flow box] (query) at (1.0,2.5) {\textbf{Query}\\one pair};
     \node[logic box] (ground) at (4.0,2.5) {\textbf{Ground + compile}\\rules $\to$ circuit};
     \node[logic box,minimum width=29mm,minimum height=21mm] (sdd) at (7.5,2.5) {};
@@ -28,9 +29,10 @@
     \draw[flow arrow] (sdd)--(semiring);
     \draw[flow arrow] (semiring)--(prob);
     \draw[flow arrow] (prob)--(loss);
-    \draw[-{Stealth[length=2mm]},red!70!black,semithick,dashed] (loss.south) -- ++(0,-0.8) -| (cnn.south);
-    \node[font=\footnotesize,red!70!black,fill=white,inner sep=2pt] at (7,-0.8) {training: gradients through differentiable evaluation};
-  \end{tikzpicture}}\par
+    \draw[-{Stealth[length=2mm]},SeriesB,semithick,dashed] (loss.south) -- ++(0,-0.8) coordinate (turn) -| (cnn.south);
+    \node[font=\footnotesize,SeriesB,fill=white,inner sep=2pt] at (semiring.center |- turn) {training: gradients through differentiable evaluation};
+  \end{tikzpicture}}%
+  \end{teamdiagram}
   \vfill
   \resizebox{\textwidth}{!}{\scriptsize\textbf{CPU:} query, grounding, circuit compilation\quad
   \textbf{GPU:} CNN, tensor operations\quad

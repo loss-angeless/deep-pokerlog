@@ -1,0 +1,34 @@
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{PennyNavy}{HTML}{142E49}
+\definecolor{PennyTeal}{HTML}{006F68}
+\definecolor{PennyGray}{HTML}{485E70}
+\definecolor{SeriesA}{HTML}{196ACC}
+\definecolor{SeriesB}{HTML}{DF5B1D}
+\definecolor{ChartGrid}{HTML}{DCE4E9}
+\definecolor{ChartText}{HTML}{40566B}
+\definecolor{UserGreen}{HTML}{E0F5E9}
+\definecolor{ReplyBlue}{HTML}{EAF2FB}
+
+\newcommand{\projectlink}{\href{\projectrepourl}{loss-angeless/deep-pokerlog}}
+
+% Scope the team diagram palette and type sizes to the three selected figures.
+\newenvironment{teamdiagram}{%
+  \colorlet{DeepTeal}{PennyTeal}%
+  \color{PennyNavy}%
+  \renewcommand{\small}{\fontsize{9}{11}\selectfont}%
+  \renewcommand{\footnotesize}{\fontsize{8}{9.5}\selectfont}%
+  \renewcommand{\scriptsize}{\fontsize{7}{8}\selectfont}%
+  \tikzset{
+    flow box/.style={draw=PennyNavy!57,rounded corners=2pt,fill=PennyNavy!4,
+      align=center,font=\small,text=PennyNavy,inner xsep=4pt,inner ysep=3pt,minimum height=9mm,outer sep=0pt},
+    flow arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=PennyNavy!88,rounded corners=1.2mm},
+    neural box/.style={flow box,fill=SeriesA!10,draw=SeriesA!80},
+    logic box/.style={flow box,fill=PennyTeal!10,draw=PennyTeal!85},
+    result box/.style={flow box,fill=SeriesB!10,draw=SeriesB!85}
+  }%
+  \ignorespaces
+}{\par}
+
+\newcommand{\teamcaption}{\fontsize{9}{11}\selectfont}
+\newcommand{\teamurl}{\fontsize{7}{8}\selectfont}
+\newcommand{\teamsubtitle}{\fontsize{12}{14}\selectfont}
